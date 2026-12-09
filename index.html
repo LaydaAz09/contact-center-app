@@ -602,7 +602,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           <p class="mod-desc">Evaluasi produktivitas Agent dan Campaign telesales per program, rasio Connected, Contacted, Deal, serta ekspor summary Excel.</p>
           <div class="mod-meta">
             <b>Format File Input</b>
-            Agent Production Report atau Campaign Productivity Report (.xls / .xlsx).
+            Agent Production Report dan Campaign Production Report (.xls / .xlsx) &mdash; masing-masing tersimpan sendiri.
           </div>
         </div>
         <div class="mod-foot">
@@ -785,7 +785,8 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       <div class="sec"><span id="icOutUp"></span>Konfigurasi &amp; Upload Report</div>
       <div class="up-grid">
         <label class="drop" id="outDrop">
-          <input type="file" id="outFile" accept=".xls,.xlsx" disabled>
+          <input type="file" id="outFileAgent" accept=".xls,.xlsx" disabled>
+          <input type="file" id="outFileCamp" accept=".xls,.xlsx" disabled>
           <span class="ic" id="icOutUp2"></span>
           <span><b id="outFn">Pilih Jenis Report terlebih dahulu</b><span>Format file .xls / .xlsx</span></span>
         </label>
@@ -1615,7 +1616,7 @@ const OUT_GROUPS = [
 const OUT_CATS = [["Tidak Tersambung",101,109,"#A8C6B5"],["Tidak Terkontak",201,209,"#7EB597"],["No Interest",301,309,"#4EA176"],["Not Qualified",401,409,"#2E8B5C"],["Follow Up",501,509,"#F2B83B"],["Deal",601,609,"#0B5A34"]];
 const OUT_CN = {};   // nama kode belum diketahui di format baru: grafik memakai nama kategori
 const OUT_MK = ['db','ut','cn','at','ct','it','br'], OUT_MH = ['DATA BASE','UTILIZED','CONNECTED','ATTEMPTED','CONTACTED','FOLLOW UP','DEAL'];
-const OUT_S = {mode:'', buf:null, rows:null, page:'prod', ex:true, scope:'Semua program', minUt:100, w:[25,35,40], ch:null};
+const OUT_S = {mode:'', data:{agent:null, campaign:null}, buf:null, rows:null, page:'prod', ex:true, scope:'Semua program', minUt:100, w:[25,35,40], ch:null};
 
 const outL = s => { let n = 0; for(const c of s) n = n*26 + c.charCodeAt(0) - 64; return n - 1; };
 const outNorm = s => String(s).replace(/\s+/g,' ').trim().toLowerCase();
@@ -1848,7 +1849,7 @@ function renderOutbound(){
   const o = $("outBody"), p = outPeriode() || '-';
   if(p !== '-'){ $("outPeriodBox").hidden = false; $("outPeriodBox").innerHTML = `${ico("cal",24)}<div><small>Periode Laporan</small><b>${esc(p)}</b></div>`; }
   if(!OUT_S.mode){ o.innerHTML = '<div class="welcome"><b>Pilih jenis report terlebih dahulu.</b>Gunakan pilihan Jenis Report di atas, lalu unggah file Excel Anda.</div>'; return; }
-  if(!OUT_S.rows){ o.innerHTML = '<div class="welcome"><b>Belum ada file yang diunggah.</b>Klik kotak upload di atas untuk memuat laporan.</div>'; return; }
+  if(!OUT_S.rows){ o.innerHTML = `<div class="welcome"><b>Belum ada file ${OUT_S.mode === 'agent' ? 'Agent Production Report' : 'Campaign Production Report'} yang diunggah.</b>Klik kotak upload di atas untuk memuat laporan.</div>`; return; }
 
   const kpiBlock = t => {
     const items = [
@@ -1969,27 +1970,47 @@ function renderOutbound(){
 const outTd = new Date(), outPad = n => String(n).padStart(2,'0');
 $("outD1").value = `${outTd.getFullYear()}-${outPad(outTd.getMonth()+1)}-01`;
 $("outD2").value = `${outTd.getFullYear()}-${outPad(outTd.getMonth()+1)}-${outPad(outTd.getDate())}`;
+const OUT_IN = {agent:"outFileAgent", campaign:"outFileCamp"};
+const OUT_NM = {agent:"Agent Production Report", campaign:"Campaign Production Report"};
+function outActivate(){
+  const d = OUT_S.data[OUT_S.mode];
+  OUT_S.rows = d ? d.rows : null; OUT_S.buf = d ? d.buf : null;
+}
+function outSyncUi(){
+  const m = OUT_S.mode, d = OUT_S.data[m];
+  $("outFileAgent").disabled = $("outFileCamp").disabled = !m;
+  $("outDrop").htmlFor = m ? OUT_IN[m] : "";
+  $("outFn").textContent = !m ? "Pilih Jenis Report terlebih dahulu" : d ? d.name : "Klik untuk upload file report (.xls / .xlsx)";
+  $("outTtl").textContent = m ? OUT_NM[m] : 'Production Report';
+}
+function outHomeStatus(){
+  const a = OUT_S.data.agent, c = OUT_S.data.campaign, el = $("stHomeOut");
+  if(a && c) el.textContent = "✔ Agent & Campaign aktif";
+  else if(a || c) el.textContent = "✔ " + (a ? "Agent: " + a.name : "Campaign: " + c.name);
+  else { el.textContent = "● Siap upload file"; el.classList.remove("ready"); return; }
+  el.classList.add("ready");
+}
 $("outMenu").onchange = e => {
-  OUT_S.mode = e.target.value; OUT_S.rows = null; OUT_S.buf = null; OUT_S.page = 'prod';
-  $("outFile").disabled = !OUT_S.mode;
-  $("outFn").textContent = OUT_S.mode ? "Klik untuk upload file report (.xls / .xlsx)" : "Pilih Jenis Report terlebih dahulu";
-  $("outTtl").textContent = OUT_S.mode === 'agent' ? 'Agent Production Report' : OUT_S.mode === 'campaign' ? 'Campaign Production Report' : 'Production Report';
-  renderOutbound();
+  OUT_S.mode = e.target.value; OUT_S.page = 'prod';
+  outActivate(); outSyncUi(); renderOutbound();
 };
-$("outFile").onchange = e => {
-  const f = e.target.files[0]; if(!f) return;
-  const rd = new FileReader();
-  rd.onload = ev => {
-    OUT_S.buf = ev.target.result;
-    const wb = XLSX.read(OUT_S.buf, {type:'array'});
-    OUT_S.rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:null});
-    $("outFn").textContent = f.name;
-    $("stHomeOut").textContent = "✔ File aktif: " + f.name;
-    $("stHomeOut").classList.add("ready");
-    renderOutbound();
+Object.entries(OUT_IN).forEach(([mode, id]) => {
+  $(id).onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ev => {
+      try{
+        const buf = ev.target.result;
+        const wb = XLSX.read(buf, {type:'array'});
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:null});
+        OUT_S.data[mode] = {buf, rows, name:f.name};
+      }catch(err){ alert(f.name + ": " + err.message); return; }
+      if(OUT_S.mode === mode){ outActivate(); outSyncUi(); renderOutbound(); }
+      outHomeStatus();
+    };
+    rd.readAsArrayBuffer(f);
   };
-  rd.readAsArrayBuffer(f);
-};
+});
 $("outD1").onchange = $("outD2").onchange = renderOutbound;
 
 /* ============================================================================
@@ -2868,8 +2889,8 @@ $("csoDl").onclick = async () => {
 </div></div>
 <script>
 (function(){
-const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",digPerf:"Digital - Performance Update",outFile:"Outbound",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
-const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",digPerfDrop:"digPerf",outDrop:"outFile",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
+const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",digPerf:"Digital - Performance Update",outFileAgent:"Outbound - Agent Production Report",outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
+const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",digPerfDrop:"digPerf",outDrop:()=>({agent:"outFileAgent",campaign:"outFileCamp"})[$("outMenu").value]||null,klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
 const $=id=>document.getElementById(id);
 let cur={}, restoring=false, bypass=false, redo=false, tT;
 let dirty=new Set(), pubTimer=null, pubBusy=false, pubAgain=false;
@@ -2899,7 +2920,9 @@ document.addEventListener("drop",async e=>{
   const z=e.target.closest&&e.target.closest(".drop");if(!z||!DROPS[z.id])return;
   e.stopPropagation();e.preventDefault();z.classList.remove("over");
   if(mode!=="admin"){await ask("Hanya admin yang bisa upload","Keluar lalu masuk sebagai Admin (pakai password) untuk mengubah data.",true);return;}
-  const f=e.dataTransfer.files[0],id=DROPS[z.id];if(!f||$(id).disabled)return;
+  const dk=DROPS[z.id],id=typeof dk==="function"?dk():dk,f=e.dataTransfer.files[0];
+  if(!id){toast("Pilih Jenis Report terlebih dahulu.",true);return;}
+  if(!f||$(id).disabled)return;
   if(hasData(id)&&!(await ask("Upload ulang data "+SLOTS[id]+"?","Data yang sekarang tampil akan diganti dengan file baru. Lanjut upload?")))return;
   const dt=new DataTransfer();dt.items.add(f);$(id).files=dt.files;$(id).dispatchEvent(new Event("change",{bubbles:true}));
 },true);
@@ -2921,10 +2944,15 @@ async function restore(){
   let meta;
   try{const r=await fetch(GH.dir+"/meta.json",{cache:"no-cache"});if(!r.ok)return;meta=await r.json();}catch(e){return;}
   const slots=meta.slots||{},s=meta.settings||{};
+  if(slots.outFile){const k=s.outMenu==="campaign"?"outFileCamp":"outFileAgent";if(!slots[k])slots[k]=slots.outFile;delete slots.outFile;}
   if(!Object.keys(slots).length)return;
   if(s.klsBulan!=null)$("klsBulan").value=s.klsBulan;
   if(s.csoYear)$("csoYear").value=s.csoYear;
-  if(s.outMenu&&slots.outFile){restoring=true;$("outMenu").value=s.outMenu;$("outMenu").dispatchEvent(new Event("change"));restoring=false;}
+  {
+    const has={agent:!!(slots.outFileAgent||[]).length,campaign:!!(slots.outFileCamp||[]).length};
+    const om=has[s.outMenu]?s.outMenu:(has.agent?"agent":has.campaign?"campaign":"");
+    if(om){restoring=true;$("outMenu").value=om;$("outMenu").dispatchEvent(new Event("change"));restoring=false;}
+  }
   toast("Memuat data…",false,0);
   let fail=0;
   for(const id of Object.keys(SLOTS)){
@@ -2988,6 +3016,7 @@ async function publish(all){
     let meta={slots:{},settings:{}};
     try{meta=await gh("/contents/"+GH.dir+"/meta.json?ref="+br,{raw:true});}catch(e){if(e.status!==404)throw e;}
     meta.slots=meta.slots||{};
+    if(meta.slots.outFile){const k=(meta.settings&&meta.settings.outMenu)==="campaign"?"outFileCamp":"outFileAgent";if(!meta.slots[k])meta.slots[k]=meta.slots.outFile;delete meta.slots.outFile;}
     const ts=Date.now(),tree=[];
     for(const id of ids){
       const es=cur[id]||[];if(!es.length)continue;
