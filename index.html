@@ -144,7 +144,7 @@ body{
   padding:.75rem .95rem;margin-bottom:1.25rem;font-size:.8rem;color:var(--ink);
 }
 .mod-meta b{color:var(--dark);display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.2rem}
-.mod-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:auto}
+.mod-foot{display:flex;align-items:center;justify-content:flex-end;gap:.75rem;margin-top:auto}
 .mod-status{font-size:.78rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:.35rem}
 .mod-status.ready{color:var(--mid)}
 .btn-open{
@@ -567,7 +567,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </div>
         </div>
         <div class="mod-foot">
-          <span class="mod-status" id="stHomeInb">● Siap upload file</span>
           <button class="btn-open" onclick="switchPage('inbound')">Buka Sistem →</button>
         </div>
       </div>
@@ -587,7 +586,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </div>
         </div>
         <div class="mod-foot">
-          <span class="mod-status" id="stHomeDig">● Siap upload file</span>
           <button class="btn-open" onclick="switchPage('digital')">Buka Sistem →</button>
         </div>
       </div>
@@ -607,7 +605,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </div>
         </div>
         <div class="mod-foot">
-          <span class="mod-status" id="stHomeOut">● Siap upload file</span>
           <button class="btn-open" onclick="switchPage('outbound')">Buka Sistem →</button>
         </div>
       </div>
@@ -627,7 +624,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </div>
         </div>
         <div class="mod-foot">
-          <span class="mod-status" id="stHomeKls">● Siap upload file</span>
           <button class="btn-open" onclick="switchPage('klasifikasi')">Buka Sistem →</button>
         </div>
       </div>
@@ -647,7 +643,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </div>
         </div>
         <div class="mod-foot">
-          <span class="mod-status" id="stHomeCso">● Siap upload file</span>
           <button class="btn-open" onclick="switchPage('cso')">Buka Sistem →</button>
         </div>
       </div>
@@ -1368,8 +1363,6 @@ function handleInbFile(file){
       inbFillMonths();
       $("inbHint").textContent = `Data tersedia ${inbFmtRange(ds[0], ds[ds.length-1])}.` + (INB_NOTE ? " " + INB_NOTE : "");
       $("inbWelcome").hidden = true;
-      $("stHomeInb").textContent = "✔ File aktif: " + file.name;
-      $("stHomeInb").classList.add("ready");
       renderInbound();
     }catch(err){
       INB_DATA = null; $("inbDash").hidden = true; $("inbWelcome").hidden = true;
@@ -1836,8 +1829,6 @@ const digHandle = async e => {
       DIG_STATE.rekap = R; DIG_STATE.rekapAll = R.all; DIG_STATE.sel = "auto";
       DIG_STATE.perf = R.perf || null;   // tren bulanan dihitung dari sheet bulanan di file yang sama
       digSetup();
-      $("stHomeDig").textContent = "✔ File aktif: " + f.name;
-      $("stHomeDig").classList.add("ready");
     }catch(err){ alert(f.name + ": " + err.message); }
   }
   renderDigital();
@@ -2245,13 +2236,7 @@ function outSyncUi(){
   $("outNameCamp").textContent = C ? C.name : "File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)";
   $("outTtl").textContent = m ? OUT_NM[m] : 'Production Report';
 }
-function outHomeStatus(){
-  const a = OUT_S.data.agent, c = OUT_S.data.campaign, el = $("stHomeOut");
-  if(a && c) el.textContent = "✔ Agent & Campaign aktif";
-  else if(a || c) el.textContent = "✔ " + (a ? "Agent: " + a.name : "Campaign: " + c.name);
-  else { el.textContent = "● Siap upload file"; el.classList.remove("ready"); return; }
-  el.classList.add("ready");
-}
+function outHomeStatus(){}
 $("outMenu").onchange = e => {
   OUT_S.mode = e.target.value; OUT_S.page = 'prod';
   outActivate(); outSyncUi(); renderOutbound();
@@ -2569,8 +2554,6 @@ $("klsFile").onchange = async e => {
     $("klsSheet").innerHTML = klsWbIn.SheetNames.map(n => `<option>${esc(n)}</option>`).join("");
     $("klsSheet").disabled = klsWbIn.SheetNames.length < 2;
     $("klsFname").textContent = "✔ " + f.name;
-    $("stHomeKls").textContent = "✔ File aktif: " + f.name;
-    $("stHomeKls").classList.add("ready");
     klsBacaSheet();
   }catch(err){ $("klsMsg").innerHTML = '<div class="msg-err">File tidak bisa dibaca: ' + esc(err.message) + '</div>'; }
 };
@@ -3002,7 +2985,6 @@ function csoRefresh(){
   const part = [];
   if(APV) part.push(`${csoN(APV.months.reduce((a, M) => a + M.a, 0))} approve`, `${csoN(APV.months.reduce((a, M) => a + M.r, 0))} reject`);
   if(CSO){ const t = csoTop10(true); if(t.total) part.push(`top: ${csoCut(CSO.cats[t.top[0]].label, 26)}`); }
-  $("stHomeCso").textContent = "● " + part.join(" · ");
   csoRekapHtml();
   csoView();
 }
