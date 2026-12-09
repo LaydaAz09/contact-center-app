@@ -3410,9 +3410,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .brand{flex:1 1 0;min-width:0}
   .brand-title{font-size:.92rem}
   /* tulisan Danantara kembali tampil, di baris sendiri */
-  .brand-partner{display:flex;order:2;flex:1 1 100%;margin:0;padding:.35rem 0 0;gap:.5rem;border-top:1px solid var(--line)}
-  .brand-partner img{height:26px;width:26px}
-  .brand-partner span{display:block;font-size:.82rem;font-weight:800;color:#000;white-space:nowrap}
+  .topbar{row-gap:.15rem;align-items:center}
+  .menu-btn{align-self:center}
+  .brand{align-items:center}
+  .brand-partner{display:flex;align-items:center;order:2;flex:1 1 100%;margin:0;padding:0 0 0 calc(42px + .45rem);gap:0;border:0;height:34px}
+  .brand-partner img{height:34px;width:34px;margin-right:18.6px;flex:none}
+  .brand-partner span{display:block;font-size:.92rem;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:#000;white-space:nowrap}
   /* menu jadi sidebar */
   .nav-pills{position:fixed;top:0;left:0;bottom:0;z-index:9500;width:80%;max-width:300px;order:0;
     flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:.3rem;overflow-x:hidden;overflow-y:auto;
