@@ -183,6 +183,7 @@ body{
 
 .ctrl-box{display:flex;flex-direction:column;justify-content:center;gap:.65rem}
 .ctrl-row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end}
+.cso-vr{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;align-items:end}
 .field{display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:150px}
 .field label{font-size:.76rem;font-weight:700;color:var(--muted)}
 input[type=date],input[type=text],select{
@@ -746,6 +747,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="digSt1">⬜ Rekapan (MASTER): belum diunggah</div>
           <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="digSt2">⬜ Performance Update: belum diunggah</div>
           <div class="ctrl-row" id="digFilterRow" style="display:none;margin-top:.25rem">
+            <div class="field"><label for="digMonth">Bulan</label><select id="digMonth"></select></div>
             <div class="field"><label>Dari Tgl</label><select id="digDFrom"></select></div>
             <div class="field"><label>Sampai Tgl</label><select id="digDTo"></select></div>
             <div class="filter-dropdown">
@@ -921,9 +923,15 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </label>
         </div>
         <div class="ctrl-box">
+          <div class="ctrl-row cso-vr">
+            <div class="field" style="min-width:0"><label for="csoD1">Dari tanggal</label><input type="date" id="csoD1" disabled></div>
+            <div class="field" style="min-width:0"><label for="csoD2">Sampai tanggal</label><input type="date" id="csoD2" disabled></div>
+          </div>
+          <div class="ctrl-row">
+            <div class="field" style="min-width:0"><label>Lihat Report Per Bulan</label><select id="csoMonth" disabled><option value="-1">Semua Bulan</option></select></div>
+          </div>
           <div class="ctrl-row">
             <div class="field"><label>Tahun Rekap</label><input type="text" id="csoYear" value="2026"></div>
-            <div class="field"><label>Lihat Report Per Bulan</label><select id="csoMonth" disabled><option value="-1">Semua Bulan</option></select></div>
             <div style="display:flex;align-items:flex-end">
               <button class="btn" id="csoDl" disabled>⬇️ Unduh Hasil Excel</button>
             </div>
@@ -1306,7 +1314,7 @@ const DIG_CH_ICON = {
 };
 const DIG_CH_ALIAS = {"facebook":"Facebook","fb":"Facebook","email":"Email","email pengaduan":"Email","instagram":"Instagram","ig":"Instagram","play store":"Play Store","playstore":"Play Store","google play":"Play Store","app store":"App Store","appstore":"App Store"};
 
-const DIG_STATE = {rekap:null, perf:null, page:"dash", from:1, to:31, channels:new Set(), allChannels:[], tab:"Kategori"};
+const DIG_STATE = {rekap:null, perf:null, page:"dash", from:1, to:31, channels:new Set(), allChannels:[], tab:"Kategori", sel:"auto"};
 let digCharts = [];
 const digKillCharts = () => { digCharts.forEach(c => c.destroy()); digCharts = []; };
 const digSum = (a, f) => a.reduce((s,x) => s + f(x), 0);
@@ -1430,12 +1438,41 @@ const digTotalLabels = {
   }
 };
 
+function digMonthList(){
+  const m = new Set(); (DIG_STATE.perf||[]).forEach(r => { if(r.count > 0) m.add(r.month); });
+  if(DIG_STATE.rekap) m.add(DIG_STATE.rekap.month);
+  return [...m].sort((a,b) => a-b);
+}
+function digSel(){
+  const R = DIG_STATE.rekap, P = DIG_STATE.perf;
+  let v = DIG_STATE.sel;
+  if(v === "all" && !P) v = "auto";
+  if(typeof v === "number" && !digMonthList().includes(v)) v = "auto";
+  if(v === "auto") v = R ? R.month : (P ? "all" : null);
+  return v;
+}
+function digFillMonths(){
+  const yr = DIG_STATE.rekap ? " " + DIG_STATE.rekap.year : "";
+  $("digMonth").innerHTML = (DIG_STATE.perf ? '<option value="all">Semua Bulan</option>' : '') +
+    digMonthList().map(m => `<option value="${m}">${MONTHS_ID[m-1]}${yr}</option>`).join("");
+}
 function renderDigital(){
   digKillCharts();
-  if(!DIG_STATE.rekap) return;
-  const {month, year, df} = DIG_STATE.rekap, mName = MONTHS_ID[month-1];
-  const d = df.filter(r => r.day >= DIG_STATE.from && r.day <= DIG_STATE.to && DIG_STATE.channels.has(r.channel));
-  const period = DIG_STATE.from !== DIG_STATE.to ? `Periode ${DIG_STATE.from} – ${DIG_STATE.to} ${mName} ${year}` : `Periode ${DIG_STATE.from} ${mName} ${year}`;
+  const R = DIG_STATE.rekap, P = DIG_STATE.perf;
+  if(!R && !P) return;
+  const sel = digSel(), hasDaily = !!R && sel === R.month;
+  const month = R ? R.month : null, year = R ? R.year : null, df = R ? R.df : [], mName = month ? MONTHS_ID[month-1] : "";
+  $("digMonth").value = String(sel);
+  $("digDFrom").parentNode.style.display = $("digDTo").parentNode.style.display = hasDaily ? "" : "none";
+  const perfRecs = (P||[]).filter(r => DIG_STATE.channels.has(r.channel) && (sel === "all" || r.month === sel));
+  const d = hasDaily ? df.filter(r => r.day >= DIG_STATE.from && r.day <= DIG_STATE.to && DIG_STATE.channels.has(r.channel)) : perfRecs;
+  const yrT = year ? " " + year : "";
+  let period;
+  if(hasDaily) period = DIG_STATE.from !== DIG_STATE.to ? `Periode ${DIG_STATE.from} – ${DIG_STATE.to} ${mName} ${year}` : `Periode ${DIG_STATE.from} ${mName} ${year}`;
+  else if(sel === "all"){
+    const ms = [...new Set((P||[]).filter(r => r.count > 0).map(r => r.month))].sort((x,y) => x-y);
+    period = ms.length ? `Periode ${MONTHS_ID[ms[0]-1]}${ms.length > 1 ? " – " + MONTHS_ID[ms[ms.length-1]-1] : ""}${yrT}` : "Periode -";
+  } else period = `Periode ${MONTHS_ID[sel-1]}${yrT}`;
   $("digHeroSub").textContent = period;
   $("digPeriodBox").hidden = false;
   $("digPeriodBox").innerHTML = `${ico("cal", 24)}<div><small>Periode Aktif</small><b>${esc(period)}</b></div>`;
@@ -1449,15 +1486,21 @@ function renderDigital(){
     </div>`;
 
   if(DIG_STATE.page === "dash"){
-    if(!d.length){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Tidak ada data untuk filter tanggal/channel yang dipilih.</div>'; return; }
+    if(!d.length){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Tidak ada data untuk filter bulan/tanggal/channel yang dipilih.</div>'; return; }
     const total = digSum(d, r => r.count), nDays = DIG_STATE.to - DIG_STATE.from + 1;
+    let avgLbl, avgVal, avgSub;
+    if(hasDaily){ avgLbl = "Rata-rata<br>per Hari"; avgVal = total/nDays; avgSub = "interaksi/hari"; }
+    else if(sel === "all"){ avgLbl = "Rata-rata<br>per Bulan"; avgVal = total/(new Set(d.map(r => r.month)).size || 1); avgSub = "interaksi/bulan"; }
+    else { avgLbl = "Rata-rata<br>per Hari"; avgVal = total/new Date(year || new Date().getFullYear(), sel, 0).getDate(); avgSub = "interaksi/hari"; }
+    const trendTitle = hasDaily ? "📈 Tren Interaksi Digital Harian" : sel === "all" ? "📈 Tren Interaksi Digital Bulanan" : "📊 Interaksi per Channel &amp; Kategori";
+    const topNote = `<div class="note-box">ℹ Detail topik hanya tersedia dari file Rekapan${R ? " (" + mName + " " + year + ")" : ""}. ${R ? "Pilih bulan tersebut untuk melihat Top 5 Topik." : "Unggah file Rekapan untuk melihatnya."}</div>`;
     const byCh = [...digGroupSum(d, r => r.channel)].sort((a,b) => b[1] - a[1]);
     const byCatM = digGroupSum(d, r => r.cat), cat = c => byCatM.get(c) || 0;
     const nI = cat("Informasi"), nP = cat("Permintaan"), nG = cat("Pengaduan"), nU = cat(DIG_UNCAT);
     const [topCh, topN] = byCh[0];
     const catsShow = [...DIG_CATS, DIG_UNCAT].filter(c => cat(c) > 0);
     const tm = new Map();
-    d.forEach(r => { let o = tm.get(r.tkey); if(!o){ o = {total:0, v:{}}; tm.set(r.tkey, o); } o.total += r.count; o.v[r.topic] = (o.v[r.topic]||0) + r.count; });
+    (hasDaily ? d : []).forEach(r => { let o = tm.get(r.tkey); if(!o){ o = {total:0, v:{}}; tm.set(r.tkey, o); } o.total += r.count; o.v[r.topic] = (o.v[r.topic]||0) + r.count; });
     const top = [...tm.values()].map(o => ({name:Object.entries(o.v).sort((a,b) => b[1]-a[1])[0][0], n:o.total})).sort((a,b) => b.n - a.n).slice(0,5);
     const tmax = top[0]?.n || 1;
     const pc = byCh.map(([ch]) => { const o = {}; [...DIG_CATS, DIG_UNCAT].forEach(c => o[c] = digSum(d.filter(r => r.channel===ch && r.cat===c), r => r.count)); return [ch, o]; });
@@ -1472,14 +1515,14 @@ function renderDigital(){
     $("digContent").innerHTML = navHtml + `
       <div class="kpis">
         ${kpiCard("💬","Total Interaksi<br>Digital",inbInt(total))}
-        ${kpiCard("📊","Rata-rata<br>per Hari",inbInt(total/nDays),"interaksi/hari")}
+        ${kpiCard("📊",avgLbl,inbInt(avgVal),avgSub)}
         ${kpiCard((DIG_CH_ICON[topCh]||["📷"])[0],"Channel Tertinggi",esc(topCh),`${inbInt(topN)} (${digFmtPct1(topN/total*100)})`,(DIG_CH_ICON[topCh]||[0,"#17844C"])[1],21)}
         ${kpiCard("ℹ","Informasi",inbInt(nI),`(${digFmtPct1(nI/total*100)})`)}
         ${kpiCard("📋","Permintaan",inbInt(nP),`(${digFmtPct1(nP/total*100)})`)}
         ${kpiCard("⚠","Pengaduan",inbInt(nG),`(${digFmtPct1(nG/total*100)})`)}
       </div>
       <div class="row r2">
-        <div class="panel"><div class="ph">📈 Tren Interaksi Digital Harian</div><div class="pb" style="height:330px"><div class="fill"><canvas id="cDigDaily"></canvas></div></div></div>
+        <div class="panel"><div class="ph">${trendTitle}</div><div class="pb" style="height:330px"><div class="fill"><canvas id="cDigDaily"></canvas></div></div></div>
         <div class="panel"><div class="ph">🧩 Distribusi Interaksi per Channel</div><div class="pb" style="height:330px"><div class="flexrow">
           <div class="fill"><canvas id="cDigCh"></canvas></div><div class="legend">${legendRows(byCh.map(([c,v]) => [c, v, DIG_CH_COLOR[c]||"#888"]), true)}</div></div></div></div>
       </div>
@@ -1488,7 +1531,7 @@ function renderDigital(){
           <div class="fill"><canvas id="cDigCat"></canvas></div><div class="legend">${legendRows(catsShow.map(c => [c, cat(c), DIG_CAT_COLOR[c]]), false)}</div></div>
           <div class="note-box">ℹ ${nU ? `Terdapat ${inbInt(nU)} interaksi (${digFmtPct1(nU/total*100)}) tanpa kategori pada data sumber.` : "Seluruh interaksi sudah memiliki kategori pada data sumber."}</div></div></div>
         <div class="panel"><div class="ph">📌 Top 5 Topik Interaksi Digital</div><div class="pb" style="height:360px"><div class="tops">
-          ${top.map(t => `<div class="top"><div class="tl" title="${esc(t.name)}">${esc(t.name)}</div><div class="tb"><div class="bar" style="width:${t.n/tmax*78}%"></div><div class="tv">${inbInt(t.n)}</div></div></div>`).join("")}</div></div></div>
+          ${!top.length ? topNote : ""}${top.map(t => `<div class="top"><div class="tl" title="${esc(t.name)}">${esc(t.name)}</div><div class="tb"><div class="bar" style="width:${t.n/tmax*78}%"></div><div class="tv">${inbInt(t.n)}</div></div></div>`).join("")}</div></div></div>
         <div class="panel"><div class="ph">📶 Nature of Demand per Channel</div><div class="pb" style="height:360px">
           <div class="nods">${nod("Informasi",nI,"#E3EEFC",DIG_CAT_COLOR.Informasi,"ℹ")}${nod("Permintaan",nP,"#FFF1CC","#C98F00","📋")}${nod("Pengaduan",nG,"#FCE0E8",DIG_CAT_COLOR.Pengaduan,"⚠")}</div>
           <div class="stk">${pc.map(([ch,o]) => {
@@ -1503,6 +1546,7 @@ function renderDigital(){
       </div>
       <div class="noprint"><button class="btn ghost" onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>`;
 
+    if(hasDaily){
     const days = []; for(let x=DIG_STATE.from; x<=DIG_STATE.to; x++) days.push(x);
     const dm = digGroupSum(d, r => r.day);
     digCharts.push(new Chart($("cDigDaily"), {
@@ -1511,6 +1555,22 @@ function renderDigital(){
       plugins:[digBarLabels],
       options:{maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{legend:{position:"top", align:"end"}, digBarLabels:{on:true}}, scales:{x:{title:{display:true, text:`Tanggal (${mName} ${year})`}, grid:{display:false}}, y:{title:{display:true, text:"Jumlah Interaksi"}, beginAtZero:true, grace:"12%"}}}
     }));
+    } else if(sel === "all"){
+      const mt = digGroupSum(d, r => r.month), ms = [...mt.keys()].sort((x,y) => x-y);
+      digCharts.push(new Chart($("cDigDaily"), {
+        type:"bar",
+        data:{labels:ms.map(m => MONTHS_SHORT[m-1]), datasets:[{label:"Jumlah Interaksi", data:ms.map(m => mt.get(m)), backgroundColor:"#1F9D5A", maxBarThickness:56}]},
+        plugins:[digBarLabels],
+        options:{maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{legend:{position:"top", align:"end"}, digBarLabels:{on:true}}, scales:{x:{title:{display:true, text:"Bulan" + yrT}, grid:{display:false}}, y:{title:{display:true, text:"Jumlah Interaksi"}, beginAtZero:true, grace:"12%"}}}
+      }));
+    } else {
+      const chs = byCh.map(x => x[0]);
+      digCharts.push(new Chart($("cDigDaily"), {
+        type:"bar",
+        data:{labels:chs, datasets:catsShow.map(c => ({label:c, backgroundColor:DIG_CAT_COLOR[c], maxBarThickness:56, data:chs.map(ch => digSum(d.filter(r => r.channel === ch && r.cat === c), r => r.count))}))},
+        options:{maintainAspectRatio:false, layout:{padding:{top:10}}, plugins:{legend:{position:"top", align:"end"}}, scales:{x:{stacked:true, grid:{display:false}}, y:{stacked:true, title:{display:true, text:"Jumlah Interaksi"}, beginAtZero:true, grace:"8%"}}}
+      }));
+    }
     const donutCfg = (labels, vals, cols) => ({
       type:"doughnut",
       data:{labels, datasets:[{data:vals, backgroundColor:cols, borderColor:"#fff", borderWidth:2}]},
@@ -1523,7 +1583,8 @@ function renderDigital(){
     if(!DIG_STATE.perf){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Unggah file <b>DIGITAL_PERFORMANCE_UPDATE_...xlsx</b> untuk melihat tren bulanan.</div>'; return; }
     const p = DIG_STATE.perf;
     const tot = Array.from({length:12}, (_,i) => digSum(p.filter(r => r.month === i+1), r => r.count));
-    const cur = tot[month-1], prev = month > 1 ? tot[month-2] : 0, peak = tot.indexOf(Math.max(...tot));
+    const tmSel = typeof sel === "number" ? sel : (month || Math.max(1, ...tot.map((v,i) => v > 0 ? i+1 : 0)));
+    const cur = tot[tmSel-1], prev = tmSel > 1 ? tot[tmSel-2] : 0, peak = tot.indexOf(Math.max(...tot));
     const delta = prev ? (cur-prev)/prev*100 : null;
     const keys = DIG_STATE.tab === "Kategori" ? DIG_CATS : [...digGroupSum(p, r => r.channel)].sort((a,b) => b[1]-a[1]).map(x => x[0]);
     const colorOf = k => DIG_STATE.tab === "Kategori" ? DIG_CAT_COLOR[k] : (DIG_CH_COLOR[k]||"#888");
@@ -1536,7 +1597,7 @@ function renderDigital(){
 
     $("digContent").innerHTML = navHtml + `
       <div class="metrics">
-        <div class="card metric"><div class="mk">Total ${mName} ${year}</div><div class="mv">${inbInt(cur)}</div>${delta!=null?`<div class="md ${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${Math.abs(delta).toFixed(1).replace('.',',')}% vs bulan lalu</div>`:""}</div>
+        <div class="card metric"><div class="mk">Total ${MONTHS_ID[tmSel-1]}${yrT}</div><div class="mv">${inbInt(cur)}</div>${delta!=null?`<div class="md ${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${Math.abs(delta).toFixed(1).replace('.',',')}% vs bulan lalu</div>`:""}</div>
         <div class="card metric"><div class="mk">Total setahun (s.d. data terisi)</div><div class="mv">${inbInt(digSum(tot,x=>x))}</div></div>
         <div class="card metric"><div class="mk">Bulan tertinggi</div><div class="mv">${MONTHS_ID[peak]} (${inbInt(tot[peak])})</div></div>
       </div>
@@ -1561,6 +1622,7 @@ function renderDigital(){
     }));
   } else if(DIG_STATE.page === "check"){
     if(!DIG_STATE.perf){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Unggah file <b>DIGITAL_PERFORMANCE_UPDATE_...xlsx</b> untuk memeriksa konsistensi data.</div>'; return; }
+    if(!R){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Unggah file <b>REKAPAN DIGITAL</b> untuk memeriksa konsistensi data.</div>'; return; }
     const pm = DIG_STATE.perf.filter(r => r.month === month);
     const cmp = (keyA, keyB) => {
       const a = digGroupSum(df, keyA), b = digGroupSum(pm, keyB), keys = [...new Set([...a.keys(), ...b.keys()])];
@@ -1576,6 +1638,7 @@ function renderDigital(){
       ${mk(byCh, "Channel", true)}<h2 class="pt">Per kategori</h2>${mk(byCat, "Kategori", false)}
       <p style="font-size:12px;color:var(--muted)">Angka rekapan dihitung penuh 1 bulan (tanpa filter tanggal/channel).</p>`;
   } else if(DIG_STATE.page === "detail"){
+    if(!hasDaily){ $("digContent").innerHTML = navHtml + `<div class="msg-warn">Data detail per topik hanya tersedia untuk bulan Rekapan${R ? " (<b>" + mName + " " + year + "</b>)" : ""}. ${R ? "Pilih bulan tersebut pada dropdown Bulan." : "Unggah file Rekapan terlebih dahulu."}</div>`; return; }
     if(!d.length){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Tidak ada data untuk filter tanggal/channel yang dipilih.</div>'; return; }
     const m = new Map(); d.forEach(r => { const k = r.channel+"|"+r.topic+"|"+r.cat; m.set(k, (m.get(k)||0) + r.count); });
     const rows = [...m].map(([k,v]) => [...k.split("|"), v]).sort((a,b) => b[3] - a[3]);
@@ -1594,13 +1657,19 @@ function renderDigital(){
     };
   }
 }
-function setupDigFilters(){
-  const {month, year, df} = DIG_STATE.rekap, md = new Date(year, month, 0).getDate(), last = Math.min(Math.max(...df.map(r => r.day)), md);
-  const opts = Array.from({length:md}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join("");
-  $("digDFrom").innerHTML = opts; $("digDTo").innerHTML = opts;
-  DIG_STATE.from = 1; DIG_STATE.to = last; $("digDFrom").value = 1; $("digDTo").value = last;
-  DIG_STATE.allChannels = [...digGroupSum(df, r => r.channel)].sort((a,b) => b[1]-a[1]).map(x => x[0]);
+function digSetup(){
+  const R = DIG_STATE.rekap, P = DIG_STATE.perf, cm = new Map();
+  (R ? R.df : []).forEach(r => cm.set(r.channel, (cm.get(r.channel)||0) + r.count));
+  (P || []).forEach(r => cm.set(r.channel, (cm.get(r.channel)||0) + r.count));
+  if(R){
+    const {month, year, df} = R, md = new Date(year, month, 0).getDate(), last = Math.min(Math.max(...df.map(r => r.day)), md);
+    const opts = Array.from({length:md}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join("");
+    $("digDFrom").innerHTML = opts; $("digDTo").innerHTML = opts;
+    DIG_STATE.from = 1; DIG_STATE.to = last; $("digDFrom").value = 1; $("digDTo").value = last;
+  }
+  DIG_STATE.allChannels = [...cm].sort((a,b) => b[1]-a[1]).map(x => x[0]);
   DIG_STATE.channels = new Set(DIG_STATE.allChannels);
+  digFillMonths();
   $("digFilterRow").style.display = "flex";
   updateDigChDropdown();
 }
@@ -1629,17 +1698,18 @@ const digHandle = async e => {
       if(wb.SheetNames.some(n => n.toUpperCase().includes("MASTER"))){
         DIG_STATE.rekap = parseDigRekap(wb);
         $("digSt1").style.color = "#0B5A34"; $("digSt1").textContent = "✅ Rekapan: " + f.name;
-        setupDigFilters();
       } else {
         DIG_STATE.perf = parseDigPerf(wb);
         $("digSt2").style.color = "#0B5A34"; $("digSt2").textContent = "✅ Performance Update: " + f.name;
       }
+      digSetup();
       $("stHomeDig").textContent = "✔ File aktif: " + f.name;
       $("stHomeDig").classList.add("ready");
     }catch(err){ alert(f.name + ": " + err.message); }
   }
   renderDigital();
 };
+$("digMonth").onchange = e => { DIG_STATE.sel = e.target.value === "all" ? "all" : +e.target.value; renderDigital(); };
 $("digRekap").onchange = digHandle; $("digPerf").onchange = digHandle;
 
 /* ============================================================================
@@ -2473,6 +2543,44 @@ const CSO_CATS = [
   {re:/^data tempat lahir/, label:"Data Tempat Lahir Tidak Sesuai Dukcapil dan KTP", bg:"#C9B6F2", fg:"#000000"}
 ];
 let CSO = null, APV = null, csoBuf = null, apvBuf = null, csoSel = -1, csoCharts = {};
+let csoLo = 101, csoHi = 1231;   // rentang aktif sebagai kunci bulan*100+tanggal
+const csoIn = (m, d) => { const k = m*100 + d; return k >= csoLo && k <= csoHi; };
+const csoIso = k => `${csoYear()}-${String(Math.floor(k/100)).padStart(2,"0")}-${String(k%100).padStart(2,"0")}`;
+const csoFromIso = v => { const t = String(v).split("-").map(Number); return t[1]*100 + t[2]; };
+function csoBounds(){
+  const ks = [];
+  if(APV) APV.months.forEach((M, i) => M.days.forEach(x => ks.push((i+1)*100 + x.d)));
+  if(CSO) CSO.recs.forEach(r => ks.push(r.m*100 + r.d));
+  return ks.length ? [Math.min(...ks), Math.max(...ks)] : [101, 1231];
+}
+const csoLast = i => new Date(csoYear(), i+1, 0).getDate();
+function csoMonthKeys(i){ const [a, b] = csoBounds(), x = (i+1)*100 + 1, y = (i+1)*100 + csoLast(i); return [Math.max(x, a), Math.min(y, b)]; }
+function csoApplySel(){
+  const [a, b] = csoBounds();
+  if(csoSel === -1){ csoLo = a; csoHi = b; }
+  else if(csoSel >= 0){ [csoLo, csoHi] = csoMonthKeys(csoSel); if(csoLo > csoHi){ csoLo = (csoSel+1)*100 + 1; csoHi = (csoSel+1)*100 + csoLast(csoSel); } }
+  csoSyncInputs();
+}
+function csoSyncInputs(){
+  const [a, b] = csoBounds(), y = csoYear();
+  ["csoD1","csoD2"].forEach(id => { const el = $(id); el.disabled = false; el.min = `${y}-01-01`; el.max = `${y}-12-31`; });
+  $("csoD1").value = csoIso(csoLo); $("csoD2").value = csoIso(csoHi);
+  $("csoMonth").value = String(csoSel);
+}
+function csoDetect(){
+  const [a, b] = csoBounds();
+  if(csoLo === a && csoHi === b) return -1;
+  for(let i = 0; i < 12; i++){ const [x, y] = csoMonthKeys(i); if(x <= y && csoLo === x && csoHi === y) return i; }
+  return -2;
+}
+const csoDm = k => `${k % 100} ${csoMon(Math.floor(k/100))}`;
+function csoLabel(){
+  if(csoSel === -1) return `${csoMon(1)} – ${csoMon(12)}`;
+  if(csoSel >= 0) return csoMon(csoSel + 1);
+  return Math.floor(csoLo/100) === Math.floor(csoHi/100) && csoLo !== csoHi ? `${csoLo % 100} – ${csoHi % 100} ${csoMon(Math.floor(csoHi/100))}` :
+    csoLo === csoHi ? csoDm(csoLo) : `${csoDm(csoLo)} – ${csoDm(csoHi)}`;
+}
+const csoMonHit = i => { const x = (i+1)*100 + 1, y = (i+1)*100 + csoLast(i); return csoSel === -1 || (x <= csoHi && y >= csoLo); };
 
 const csoNorm = s => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 const csoYa = v => csoNorm(v) === "ya";
@@ -2491,12 +2599,12 @@ function csoDate(v){
   if(v == null || v === "") return null;
   if(typeof v === "number"){
     if(v < 20000 || v > 80000) return null;
-    const p = XLSX.SSF.parse_date_code(v); return p ? {y:p.y, m:p.m} : null;
+    const p = XLSX.SSF.parse_date_code(v); return p ? {y:p.y, m:p.m, d:p.d} : null;
   }
-  if(v instanceof Date){ const d = new Date(v.getTime() + 12*3600e3); return {y:d.getFullYear(), m:d.getMonth()+1}; }
+  if(v instanceof Date){ const d = new Date(v.getTime() + 12*3600e3); return {y:d.getFullYear(), m:d.getMonth()+1, d:d.getDate()}; }
   const s = String(v).trim(); let m;
-  if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return {y:+m[1], m:+m[2]};
-  if((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))){ let y = +m[3]; if(y < 100) y += 2000; return {y, m:+m[2]}; }
+  if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return {y:+m[1], m:+m[2], d:+m[3]};
+  if((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))){ let y = +m[3]; if(y < 100) y += 2000; return {y, m:+m[2], d:+m[1]}; }
   return null;
 }
 
@@ -2505,7 +2613,7 @@ function csoParse(wb, year){
   const yy = String(year).slice(-2);
   const cats = CSO_CATS.map(c => ({...c}));
   const months = Array.from({length:12}, () => ({kasus:0, c:{}}));
-  const sheets = [];
+  const sheets = [], recs = [];
   for(const name of wb.SheetNames){
     if(!name.includes(yy) || !wb.Sheets[name]) continue;
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, raw:true, defval:null});
@@ -2530,12 +2638,13 @@ function csoParse(wb, year){
       const row = rows[r], d = csoDate(row[iDate]);
       if(!d || d.y !== year) continue;
       const M = months[d.m - 1]; M.kasus++; n++;
-      for(const [c, k] of map) if(csoYa(row[c])) M.c[k] = (M.c[k] || 0) + 1;
+      const rec = {m:d.m, d:d.d || 1, ks:[]}; recs.push(rec);
+      for(const [c, k] of map) if(csoYa(row[c])){ M.c[k] = (M.c[k] || 0) + 1; rec.ks.push(k); }
     }
     sheets.push({name, rows:n});
   }
   months.forEach(M => { M.total = Object.values(M.c).reduce((a, b) => a + b, 0); });
-  return {year, cats, months, sheets};
+  return {year, cats, months, sheets, recs};
 }
 async function csoRead(){
   const year = csoYear(), yy = String(year).slice(-2);
@@ -2656,15 +2765,16 @@ function csoChart(key, canvasId, cfg){
   if(csoCharts[key]) csoCharts[key].destroy();
   csoCharts[key] = new Chart($(canvasId), cfg);
 }
-function csoPick(i){ csoSel = csoSel === i ? -1 : i; $("csoMonth").value = String(csoSel); csoView(); }
+function csoPick(i){ csoSel = csoSel === i ? -1 : i; csoApplySel(); csoView(); }
 const csoHover = (e, els) => { e.native.target.style.cursor = els.length ? "pointer" : "default"; };
 const csoLegend = {display:true, position:"top", labels:{usePointStyle:true, boxWidth:8, font:{size:11, weight:"700"}}};
 
 /* ---------- KESELURUHAN (file OLOB) ---------- */
 function apvDraw(){
-  const {months} = APV, all = csoSel < 0, label = all ? `${csoMon(1)} – ${csoMon(12)}` : csoMon(csoSel + 1);
+  const {months} = APV, all = csoSel === -1, label = csoLabel();
   const days = [];
-  months.forEach((M, mi) => { if(all || mi === csoSel) M.days.forEach(d => days.push({m:mi, d:d.d, a:d.a, r:d.r})); });
+  months.forEach((M, mi) => M.days.forEach(d => { if(csoIn(mi+1, d.d)) days.push({m:mi, d:d.d, a:d.a, r:d.r}); }));
+  const dense = days.length > 40, multi = days.length && days[0].m !== days[days.length-1].m;
   const A = days.reduce((t, x) => t + x.a, 0), R = days.reduce((t, x) => t + x.r, 0), T = A + R, hari = days.filter(x => x.a + x.r > 0).length;
   $("csoAStat").innerHTML =
     csoKpi("k1", "Total Approve", csoN(A), label) +
@@ -2675,17 +2785,17 @@ function apvDraw(){
 
   $("csoATrendTitle").textContent = `Tren Harian Approve vs Reject · ${label}`;
   csoChart("at", "csoATrend", {type:"line",
-    data:{labels:days.map(x => all ? `${x.d} ${MONTHS_SHORT[x.m]}` : String(x.d)), datasets:[
-      {label:"Approve", data:days.map(x => x.a), borderColor:"#17844C", backgroundColor:"rgba(23,132,76,.14)", fill:true, tension:.25, borderWidth:2, pointRadius:all ? 0 : 3, pointHoverRadius:5},
-      {label:"Reject", data:days.map(x => x.r), borderColor:"#E8473B", backgroundColor:"rgba(232,71,59,.08)", fill:false, tension:.25, borderWidth:2, pointRadius:all ? 0 : 3, pointHoverRadius:5}]},
+    data:{labels:days.map(x => multi ? `${x.d} ${MONTHS_SHORT[x.m]}` : String(x.d)), datasets:[
+      {label:"Approve", data:days.map(x => x.a), borderColor:"#17844C", backgroundColor:"rgba(23,132,76,.14)", fill:true, tension:.25, borderWidth:2, pointRadius:dense ? 0 : 3, pointHoverRadius:5},
+      {label:"Reject", data:days.map(x => x.r), borderColor:"#E8473B", backgroundColor:"rgba(232,71,59,.08)", fill:false, tension:.25, borderWidth:2, pointRadius:dense ? 0 : 3, pointHoverRadius:5}]},
     options:{maintainAspectRatio:false, animation:{duration:350}, interaction:{mode:"index", intersect:false},
       plugins:{legend:csoLegend, tooltip:{callbacks:{title:i => { const x = days[i[0].dataIndex]; return `${x.d} ${csoMon(x.m + 1)} ${APV.year}`; }, label:c => `${c.dataset.label}: ${csoN(c.raw)}`}}},
-      scales:{y:{beginAtZero:true, ticks:{precision:0}, grid:{color:"#E6EFE9"}}, x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:all ? 14 : 16}}}}});
+      scales:{y:{beginAtZero:true, ticks:{precision:0}, grid:{color:"#E6EFE9"}}, x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:dense ? 14 : 16}}}}});
 
   csoChart("am", "csoAMonth", {type:"bar",
     data:{labels:months.map((_, i) => MONTHS_SHORT[i]), datasets:[
-      {label:"Approve", data:months.map(M => M.a), backgroundColor:months.map((_, i) => all || i === csoSel ? "#17844C" : "#C3DFCF"), borderRadius:5},
-      {label:"Reject", data:months.map(M => M.r), backgroundColor:months.map((_, i) => all || i === csoSel ? "#E8473B" : "#F7CFCB"), borderRadius:5}]},
+      {label:"Approve", data:months.map(M => M.a), backgroundColor:months.map((_, i) => csoMonHit(i) ? "#17844C" : "#C3DFCF"), borderRadius:5},
+      {label:"Reject", data:months.map(M => M.r), backgroundColor:months.map((_, i) => csoMonHit(i) ? "#E8473B" : "#F7CFCB"), borderRadius:5}]},
     options:{maintainAspectRatio:false, animation:{duration:350},
       onClick:(e, els) => { if(els.length) csoPick(els[0].index); }, onHover:csoHover,
       plugins:{legend:csoLegend, tooltip:{callbacks:{title:i => csoMon(i[0].dataIndex + 1), label:c => `${c.dataset.label}: ${csoN(c.raw)}`}}},
@@ -2693,7 +2803,7 @@ function apvDraw(){
 
   const rate = months.map(M => (M.a + M.r) ? M.a / (M.a + M.r) * 100 : null);
   csoChart("ar", "csoARate", {type:"bar",
-    data:{labels:months.map((_, i) => MONTHS_SHORT[i]), datasets:[{data:rate, backgroundColor:months.map((_, i) => all || i === csoSel ? "#2E9396" : "#C9E4E5"), borderRadius:6}]},
+    data:{labels:months.map((_, i) => MONTHS_SHORT[i]), datasets:[{data:rate, backgroundColor:months.map((_, i) => csoMonHit(i) ? "#2E9396" : "#C9E4E5"), borderRadius:6}]},
     options:{maintainAspectRatio:false, animation:{duration:350}, layout:{padding:{top:24}},
       onClick:(e, els) => { if(els.length) csoPick(els[0].index); }, onHover:csoHover,
       plugins:{legend:{display:false}, tooltip:{callbacks:{title:i => csoMon(i[0].dataIndex + 1), label:c => `Approval rate: ${c.raw == null ? "-" : c.raw.toFixed(1).replace(".", ",") + "%"}`}}},
@@ -2703,12 +2813,12 @@ function apvDraw(){
   const top = [...days].filter(x => x.a > 0).sort((x, y) => y.a - x.a).slice(0, 5);
   $("csoATop").innerHTML = top.length ? top.map((x, i) => `<div class="cso-rk"><span class="n">${i + 1}</span><span class="dot" style="background:#17844C"></span><span class="t">${x.d} ${csoMon(x.m + 1)} ${APV.year}</span><b>${csoN(x.a)}</b><em>${csoPct(x.a, A)}</em></div>`).join("") : `<div class="sec-note" style="margin:0">Belum ada data approve pada periode ini.</div>`;
 
-  /* rincian harian hanya saat satu bulan dipilih */
+  /* rincian harian saat satu bulan / rentang tanggal dipilih */
   if(all){ $("csoADaily").innerHTML = ""; return; }
-  const M = months[csoSel];
-  const rows = M.days.map(x => `<tr><td class="l">${x.d} ${csoMon(csoSel + 1)} ${APV.year}</td><td>${csoN(x.a)}</td><td>${csoN(x.r)}</td><td class="tt">${csoN(x.a + x.r)}</td><td>${(x.a + x.r) ? csoPct(x.a, x.a + x.r) : "-"}</td></tr>`).join("");
-  const foot = `<tr class="total"><td class="l">TOTAL</td><td>${csoN(M.a)}</td><td>${csoN(M.r)}</td><td>${csoN(M.a + M.r)}</td><td>${csoPct(M.a, M.a + M.r)}</td></tr>`;
-  $("csoADaily").innerHTML = `<div class="cso-title">RINCIAN HARIAN &mdash; ${csoMon(csoSel + 1).toUpperCase()} ${APV.year}<small>${M.days.length} hari tercatat</small></div><div class="tw cso-tw"><table class="cso-t cso-apv"><thead><tr><th>TANGGAL</th><th>APPROVE</th><th>REJECT</th><th>TOTAL</th><th>APPROVAL RATE</th></tr></thead><tbody>${rows}${foot}</tbody></table></div>`;
+  const sA = days.reduce((t, x) => t + x.a, 0), sR = days.reduce((t, x) => t + x.r, 0);
+  const rows = days.map(x => `<tr><td class="l">${x.d} ${csoMon(x.m + 1)} ${APV.year}</td><td>${csoN(x.a)}</td><td>${csoN(x.r)}</td><td class="tt">${csoN(x.a + x.r)}</td><td>${(x.a + x.r) ? csoPct(x.a, x.a + x.r) : "-"}</td></tr>`).join("");
+  const foot = `<tr class="total"><td class="l">TOTAL</td><td>${csoN(sA)}</td><td>${csoN(sR)}</td><td>${csoN(sA + sR)}</td><td>${csoPct(sA, sA + sR)}</td></tr>`;
+  $("csoADaily").innerHTML = `<div class="cso-title">RINCIAN HARIAN &mdash; ${label.toUpperCase()} ${APV.year}<small>${days.length} hari tercatat</small></div><div class="tw cso-tw"><table class="cso-t cso-apv"><thead><tr><th>TANGGAL</th><th>APPROVE</th><th>REJECT</th><th>TOTAL</th><th>APPROVAL RATE</th></tr></thead><tbody>${rows}${foot}</tbody></table></div>`;
 }
 
 /* Rekap bulanan, seluruhnya dari file OLOB */
@@ -2724,15 +2834,16 @@ function csoRekapHtml(){
 }
 
 /* ---------- TOP 10 ALASAN REJECT (file Reg & Reject CS Online) ---------- */
-function csoTop10(){
-  const {cats, months} = CSO, ms = csoSel < 0 ? months : [months[csoSel]];
-  const colTot = cats.map((_, k) => ms.reduce((a, M) => a + (M.c[k] || 0), 0));
+function csoTop10(full){
+  const {cats, recs} = CSO, rs = full ? recs : recs.filter(r => csoIn(r.m, r.d));
+  const colTot = cats.map(() => 0);
+  rs.forEach(r => r.ks.forEach(k => colTot[k]++));
   const total = colTot.reduce((a, b) => a + b, 0);
   const order = cats.map((_, k) => k).sort((a, b) => colTot[b] - colTot[a] || a - b).filter(k => colTot[k] > 0);
-  return {colTot, total, order, top:order.slice(0, 10), kasus:ms.reduce((a, M) => a + M.kasus, 0)};
+  return {colTot, total, order, top:order.slice(0, 10), kasus:rs.length};
 }
 function csoDraw(){
-  const {cats, months} = CSO, all = csoSel < 0, label = all ? `${csoMon(1)} – ${csoMon(12)}` : csoMon(csoSel + 1);
+  const {cats} = CSO, label = csoLabel();
   const {colTot, total, top, kasus} = csoTop10();
   $("csoHistTitle").textContent = `Top 10 Alasan Reject · ${label}`;
   $("csoHistBox").style.height = Math.max(300, top.length * 44 + 50) + "px";
@@ -2754,21 +2865,23 @@ function csoRefresh(){
   const hasM = i => !!((APV && APV.months[i].days.length) || (CSO && CSO.months[i].kasus));
   const sel = $("csoMonth"); sel.disabled = false;
   sel.innerHTML = `<option value="-1">Semua Bulan</option>` + Array.from({length:12}, (_, i) => `<option value="${i}">${csoMon(i + 1)}${hasM(i) ? "" : " (tidak ada data)"}</option>`).join("");
-  sel.value = String(csoSel);
+  sel.innerHTML += `<option value="-2" hidden>Rentang Kustom</option>`;
+  if(csoSel === -2) csoSel = -1;
+  csoApplySel();
   const part = [];
   if(APV) part.push(`${csoN(APV.months.reduce((a, M) => a + M.a, 0))} approve`, `${csoN(APV.months.reduce((a, M) => a + M.r, 0))} reject`);
-  if(CSO){ const t = csoTop10(); if(t.total) part.push(`top: ${csoCut(CSO.cats[t.top[0]].label, 26)}`); }
+  if(CSO){ const t = csoTop10(true); if(t.total) part.push(`top: ${csoCut(CSO.cats[t.top[0]].label, 26)}`); }
   $("stHomeCso").textContent = "● " + part.join(" · ");
   csoRekapHtml();
   csoView();
 }
 function csoView(){
   if(!CSO && !APV) return;
-  const all = csoSel < 0, label = all ? `${csoMon(1)} – ${csoMon(12)}` : csoMon(csoSel + 1);
+  const all = csoSel === -1, label = csoLabel();
   $("csoPeriod").hidden = false; $("csoPeriod").innerHTML = `<small>Periode Tampilan</small><b>${label}</b>`;
   $("csoApvMain").hidden = !APV; $("csoApvNote").hidden = !!APV;
   $("csoRejNote").hidden = !!CSO;
-  document.querySelectorAll("#csoRekap tbody tr[data-m]").forEach(tr => tr.classList.toggle("sel", !all && +tr.dataset.m === csoSel));
+  document.querySelectorAll("#csoRekap tbody tr[data-m]").forEach(tr => tr.classList.toggle("sel", !all && csoMonHit(+tr.dataset.m)));
   $("csoApvTables").hidden = !APV;
   $("csoHistBox").hidden = !CSO;
   if(APV) apvDraw();
@@ -2778,7 +2891,14 @@ function csoView(){
 /* ---------- events ---------- */
 $("csoFile").addEventListener("change", e => csoLoad(e.target.files[0]));
 $("apvFile").addEventListener("change", e => apvLoad(e.target.files[0]));
-$("csoMonth").addEventListener("change", e => { csoSel = parseInt(e.target.value, 10); csoView(); });
+$("csoMonth").addEventListener("change", e => { csoSel = parseInt(e.target.value, 10); csoApplySel(); csoView(); });
+["csoD1","csoD2"].forEach(id => $(id).addEventListener("change", () => {
+  if(!$("csoD1").value || !$("csoD2").value || !(CSO || APV)) return;
+  let a = csoFromIso($("csoD1").value), b = csoFromIso($("csoD2").value);
+  if(a > b) [a, b] = [b, a];
+  csoLo = a; csoHi = b; csoSel = csoDetect();
+  csoSyncInputs(); csoView();
+}));
 $("csoYear").addEventListener("change", async () => { if(csoBuf) await csoRead(); if(apvBuf) await apvRead(); });
 [["csoDrop", csoLoad], ["apvDrop", apvLoad]].forEach(([id, fn]) => {
   ["dragover","dragenter"].forEach(ev => $(id).addEventListener(ev, e => { e.preventDefault(); $(id).classList.add("over"); }));
