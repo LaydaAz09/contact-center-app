@@ -676,6 +676,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
         </label>
         <div class="ctrl-box">
           <div class="ctrl-row">
+            <div class="field"><label for="inbMonth">Bulan</label><select id="inbMonth" disabled><option value="all">Semua Bulan</option><option value="custom" hidden>Rentang Kustom</option></select></div>
             <div class="field"><label for="inbD1">Dari tanggal</label><input type="date" id="inbD1" disabled></div>
             <div class="field"><label for="inbD2">Sampai tanggal</label><input type="date" id="inbD2" disabled></div>
           </div>
@@ -700,7 +701,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
             <div class="chart-box"><canvas id="cInbVol"></canvas></div>
           </div>
           <div class="card">
-            <div class="sec"><span id="icInbAct"></span>Daily KPI Performance (%)</div>
+            <div class="sec"><span id="icInbAct"></span><span id="inbTKpi">Daily KPI Performance (%)</span></div>
             <div class="chart-box"><canvas id="cInbKpi"></canvas></div>
           </div>
         </div>
@@ -1142,7 +1143,6 @@ function renderInbound(){
   $("inbPeriodBox").hidden = false;
   $("inbPeriodBox").innerHTML = `${ico("cal", 24)}<div><small>Periode Aktif</small><b>${esc(periode)}</b></div>`;
   $("inbTDaily").textContent = `Daily Performance (${periode})`;
-  $("inbTVol").textContent = `Daily Call Volume (${periode})`;
 
   const cnt = (ic, l, v, al) => `<div class="kpi${al?" alert":""}"><div class="ico">${ico(ic, 21)}</div><div class="kb"><div class="kl">${l}</div><div class="kv">${inbInt(v)}</div></div></div>`;
   const rate = (ic, l, tg, v, ok, fill) => `<div class="kpi"><div class="ico">${ico(ic, 21)}</div><div class="kb"><div class="kl">${l}</div><div class="kt">${tg}</div><div class="kv${ok?"":" bad"}">${inbFPct(v)}</div></div><div class="badge${ok?"":" bad"}">${ico(ok?"check":"x", 15, 3)}</div><div class="bar-prog${ok?"":" bad"}"><i style="width:${Math.min(100,fill)}%"></i></div></div>`;
@@ -1169,15 +1169,34 @@ function renderInbound(){
   };
   $("inbTbl").innerHTML = `<table><thead><tr>${heads.map((h,i) => `<th class="${i===0?'l':''}">${h}</th>`).join("")}</tr></thead><tbody>${daily.map(r => `<tr>${cells(r.label,r,true)}</tr>`).join("")}<tr class="total">${cells("Total",tot,false)}</tr></tbody></table>`;
 
-  const labels = daily.map(r => r.label);
+  // Semua Bulan -> grafik per bulan; satu bulan -> grafik harian
+  const mode = $("inbMonth").value;
+  const monthly = mode === "all" || (mode === "custom" && daily.length > 45);
+  let cd = daily;
+  if(monthly){
+    const multiYear = new Set(daily.map(r => r.d.slice(0,4))).size > 1, mm = new Map();
+    daily.forEach(r => {
+      const k = r.d.slice(0,7), o = mm.get(k) || {k, offered:0, answered:0, abandoned:0, within20:0};
+      ["offered","answered","abandoned","within20"].forEach(m => o[m] += r[m]);
+      mm.set(k, o);
+    });
+    cd = [...mm.values()].sort((x,y) => x.k < y.k ? -1 : 1).map(o => {
+      const [y,m] = o.k.split("-").map(Number);
+      o.label = MONTHS_SHORT[m-1] + (multiYear ? " " + y : "");
+      return inbRates(o);
+    });
+  }
+  $("inbTVol").textContent = `${monthly ? "Monthly" : "Daily"} Call Volume (${periode})`;
+  $("inbTKpi").textContent = `${monthly ? "Monthly" : "Daily"} KPI Performance (%)`;
+  const labels = cd.map(r => r.label);
   mkInbChart("cInbVol", {
     type:"bar",
     data:{labels, datasets:[
-      {label:"Call Offered", data:daily.map(r => r.offered), backgroundColor:"#0B5A34", borderRadius:5, maxBarThickness:22},
-      {label:"Call Answered", data:daily.map(r => r.answered), backgroundColor:"#8FD19E", borderRadius:5, maxBarThickness:22}
+      {label:"Call Offered", data:cd.map(r => r.offered), backgroundColor:"#0B5A34", borderRadius:5, maxBarThickness:monthly?44:22},
+      {label:"Call Answered", data:cd.map(r => r.answered), backgroundColor:"#8FD19E", borderRadius:5, maxBarThickness:monthly?44:22}
     ]}
   });
-  const mkLine = (label, key, color) => ({label, data:daily.map(r => +r[key].toFixed(2)), borderColor:color, backgroundColor:color, borderWidth:2.5, pointRadius:3, tension:.25});
+  const mkLine = (label, key, color) => ({label, data:cd.map(r => +r[key].toFixed(2)), borderColor:color, backgroundColor:color, borderWidth:2.5, pointRadius:monthly?5:3, tension:.25});
   mkInbChart("cInbKpi", {
     type:"line",
     data:{labels, datasets:[
@@ -1210,6 +1229,39 @@ function renderInbound(){
   const ph = hours.reduce((p,r) => r.offered > p.offered ? r : p);
   $("inbHNote").textContent = `Hari tersibuk: ${pd.label} (${inbInt(pd.offered)} call) · Hari tersepi: ${ld.label} (${inbInt(ld.offered)} call) · Jam tersibuk: ${String(ph.h).padStart(2,"0")}:00 (${inbInt(ph.offered)} call)`;
 }
+const inbYM = s => s.slice(0,7);
+function inbMonthBounds(ym){
+  const [y,m] = ym.split("-").map(Number), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const ds = INB_DATA.map(r => r.d).sort(), mn = ds[0], mx = ds[ds.length-1];
+  const a = ym + "-01", b = ym + "-" + String(last).padStart(2,"0");
+  return [a < mn ? mn : a, b > mx ? mx : b];
+}
+function inbFillMonths(){
+  const sel = $("inbMonth"), yms = [...new Set(INB_DATA.map(r => inbYM(r.d)))].sort();
+  const multiYear = new Set(yms.map(k => k.slice(0,4))).size > 1;
+  sel.innerHTML = '<option value="all">Semua Bulan</option>' +
+    yms.map(k => { const [y,m] = k.split("-").map(Number); return `<option value="${k}">${MONTHS_ID[m-1]} ${y}</option>`; }).join("") +
+    '<option value="custom" hidden>Rentang Kustom</option>';
+  sel.value = "all"; sel.disabled = false;
+}
+function inbDetectMode(){
+  const a = $("inbD1").value, b = $("inbD2").value, lo = a < b ? a : b, hi = a < b ? b : a;
+  const ds = INB_DATA.map(r => r.d).sort();
+  if(lo === ds[0] && hi === ds[ds.length-1]) return "all";
+  for(const o of $("inbMonth").options){
+    if(o.value === "all" || o.value === "custom") continue;
+    const [x,y] = inbMonthBounds(o.value);
+    if(lo === x && hi === y) return o.value;
+  }
+  return "custom";
+}
+$("inbMonth").onchange = () => {
+  if(!INB_DATA) return;
+  const v = $("inbMonth").value, ds = INB_DATA.map(r => r.d).sort();
+  if(v === "all"){ $("inbD1").value = ds[0]; $("inbD2").value = ds[ds.length-1]; }
+  else if(v !== "custom"){ const [x,y] = inbMonthBounds(v); $("inbD1").value = x; $("inbD2").value = y; }
+  renderInbound();
+};
 function handleInbFile(file){
   if(!file) return;
   $("inbFname").textContent = file.name;
@@ -1221,6 +1273,7 @@ function handleInbFile(file){
       const ds = INB_DATA.map(r => r.d).sort();
       ["inbD1","inbD2"].forEach(i => { const el = $(i); el.disabled = false; el.min = ds[0]; el.max = ds[ds.length-1]; });
       $("inbD1").value = ds[0]; $("inbD2").value = ds[ds.length-1];
+      inbFillMonths();
       $("inbHint").textContent = `Data tersedia ${inbFmtRange(ds[0], ds[ds.length-1])}.`;
       $("inbWelcome").hidden = true;
       $("stHomeInb").textContent = "✔ File aktif: " + file.name;
@@ -1234,7 +1287,7 @@ function handleInbFile(file){
   rd.readAsArrayBuffer(file);
 }
 $("inbFile").onchange = e => handleInbFile(e.target.files[0]);
-$("inbD1").onchange = $("inbD2").onchange = renderInbound;
+$("inbD1").onchange = $("inbD2").onchange = () => { if(INB_DATA) $("inbMonth").value = inbDetectMode(); renderInbound(); };
 
 /* ============================================================================
    MODULE 2: DIGITAL CHANNEL PERFORMANCE (STRUKTUR & LABEL DISAMAKAN)
