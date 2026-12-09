@@ -419,7 +419,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 .view-section.active{display:block}
 [hidden]{display:none!important}
 
-@media(max-width:1100px){
+@media(max-width:1023px){
   .home-grid,.up-grid,.cols-2{grid-template-columns:1fr}
   .grp.r{padding-left:0;border-left:0}
   #digContent .kpis{grid-template-columns:repeat(3,1fr)}
@@ -467,7 +467,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 .cso-rk em{font-style:normal;color:var(--muted);font-size:.76rem;min-width:46px;text-align:right}
 .cso-t tbody tr.sel td{background:#FFF3C4!important;font-weight:700}
 .cso-t tbody tr.sel td.mo{background:#FFE9A0!important}
-@media(max-width:1000px){.cso-grid{grid-template-columns:1fr}}
+@media(max-width:1023px){.cso-grid{grid-template-columns:1fr}}
 .cso-apv{width:100%;border-collapse:collapse}
 .cso-apv th{background:var(--dark);color:#fff;font-weight:800;font-size:.78rem;padding:.65rem .8rem;text-align:center;border:1px solid rgba(255,255,255,.18)}
 .cso-apv td{padding:.45rem .8rem;font-size:.86rem;text-align:right;border-bottom:1px solid #EDF3EF;border-right:1px solid #EDF3EF;background:#fff}
@@ -504,8 +504,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 .brand-partner{display:flex;align-items:center;gap:.75rem;margin:0 auto;padding:0 1rem}
 .brand-partner img{display:block;height:50px;width:50px;object-fit:contain}
 .brand-partner span{font-weight:800;font-size:1.12rem;line-height:1.15;color:#000;letter-spacing:-.02em;white-space:nowrap}
-@media(max-width:1500px){.brand-partner{padding:0 .3rem}.nav-pill{padding:.45rem .5rem;font-size:.78rem;gap:.3rem}.nav-pills{gap:.1rem}.topbar{padding:.75rem 1rem}}
-@media(max-width:1340px){.brand-partner{display:none}}
 </style>
 </head>
 <body>
@@ -3276,6 +3274,21 @@ $("ccExit").onclick=()=>{setMode(null);showCards();window.switchPage&&window.swi
 /* ---- ukur ulang grafik setelah pindah halaman ---- */
 const _sp=window.switchPage;
 window.switchPage=function(p){_sp.apply(this,arguments);setTimeout(()=>window.dispatchEvent(new Event("resize")),80);};
+})();
+</script>
+<script>
+/* Tampilan konsisten di semua ukuran laptop: desain dirancang di lebar 1536px
+   lalu diskalakan proporsional (layout tidak berubah, hanya ukurannya). */
+(function(){
+  const REF=1536, MIN=1024;
+  function fit(){
+    const w=window.innerWidth;
+    const z=(w>=MIN && w<REF) ? w/REF : 1;
+    document.documentElement.style.zoom=(z===1?"":z);
+    setTimeout(()=>window.dispatchEvent(new Event("zoomfit")),0);
+  }
+  window.addEventListener("resize",fit);
+  fit();
 })();
 </script>
 </body>
