@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contact Center Database</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2844,11 +2844,11 @@ function csoDraw(){
   const {cats} = CSO, label = csoLabel();
   const {colTot, total, top, kasus} = csoTop10();
   $("csoHistTitle").textContent = `Top 10 Alasan Reject · ${label}`;
-  $("csoHistBox").style.height = Math.max(300, top.length * 44 + 50) + "px";
+  $("csoHistBox").style.height = Math.max(300, top.length * (window.innerWidth < 768 ? 66 : 44) + 50) + "px";
   const pct = top.map(k => csoPct(colTot[k], total));
   csoChart("h", "csoHist", {type:"bar",
-    data:{labels:top.map(k => csoWrap(cats[k].label, 38)), datasets:[{data:top.map(k => colTot[k]), pct, backgroundColor:top.map(k => cats[k].bg), borderColor:"rgba(0,0,0,.4)", borderWidth:1, borderRadius:5, barPercentage:.8}]},
-    options:{indexAxis:"y", maintainAspectRatio:false, animation:{duration:350}, layout:{padding:{right:96}},
+    data:{labels:top.map(k => csoWrap(cats[k].label, window.innerWidth < 768 ? 22 : 38)), datasets:[{data:top.map(k => colTot[k]), pct, backgroundColor:top.map(k => cats[k].bg), borderColor:"rgba(0,0,0,.4)", borderWidth:1, borderRadius:5, barPercentage:.8}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, animation:{duration:350}, layout:{padding:{right:window.innerWidth < 768 ? 78 : 96}},
       plugins:{legend:{display:false}, tooltip:{callbacks:{title:i => `#${i[0].dataIndex + 1} ${cats[top[i[0].dataIndex]].label}`, label:c => `${csoN(c.raw)} reject · ${pct[c.dataIndex]} dari seluruh alasan`}}},
       scales:{x:{beginAtZero:true, ticks:{precision:0}, grid:{color:"#E6EFE9"}}, y:{grid:{display:false}, ticks:{font:{size:11, weight:"600"}}}}},
     plugins:[csoLblPlugin]});
@@ -3276,6 +3276,130 @@ const _sp=window.switchPage;
 window.switchPage=function(p){_sp.apply(this,arguments);setTimeout(()=>window.dispatchEvent(new Event("resize")),80);};
 })();
 </script>
+<style id="mobileFix">
+/* ===== TAMPILAN HP (iPhone & Android). Laptop tidak terpengaruh (hanya aktif <= 767px) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:767px){
+  html,body{overflow-x:hidden}
+  .up-grid,.cols-2,.cso-grid,.home-grid{grid-template-columns:minmax(0,1fr)}
+  .up-grid>*,.ctrl-box,.card,.mod-card,.cso-grid>*{min-width:0;max-width:100%}
+  .up-grid>div[style*="flex-direction:column"]{min-width:0}
+  .drop{min-width:0;max-width:100%;overflow:hidden}
+  .cso-vr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  input[type=date]{width:100%;display:block}
+  body{font-size:14px;padding-bottom:calc(4.2rem + env(safe-area-inset-bottom,0px))}
+  .wrap{padding:.85rem .75rem 2rem;padding-left:max(.75rem,env(safe-area-inset-left));padding-right:max(.75rem,env(safe-area-inset-right))}
+
+  /* top bar: logo di atas, menu bisa digeser ke samping */
+  .topbar{padding:.55rem .75rem;padding-top:max(.55rem,env(safe-area-inset-top));gap:.45rem;flex-wrap:wrap}
+  .brand{flex:1 1 0;min-width:0;gap:.55rem}
+  .brand-logo img{height:34px!important}
+  .brand-title{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-sub{display:none}
+  .brand-partner{margin:0;padding:0;gap:.4rem;flex:none}
+  .brand-partner img{height:34px;width:34px}
+  .brand-partner span{display:none}
+  .nav-pills{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:.25rem;padding:.25rem;border-radius:12px}
+  .nav-pills::-webkit-scrollbar{display:none}
+  .nav-pill{flex:none;white-space:nowrap;padding:.5rem .8rem;font-size:.8rem}
+
+  /* banner judul */
+  .hero{padding:1.2rem 1.1rem;border-radius:18px;gap:.9rem;margin-bottom:1rem}
+  .hero h1{font-size:1.35rem}
+  .hero p{font-size:.88rem}
+  .hero-right,.period-box{width:100%}
+  .period-box{padding:.55rem .9rem}
+  .hero:before{right:-120px}.hero:after{display:none}
+
+  /* kartu & form */
+  .card{padding:.95rem .9rem;border-radius:16px}
+  .sec{font-size:.95rem}
+  .mod-card{padding:1.15rem}
+  .mod-foot{flex-wrap:wrap}
+  .drop{padding:.9rem;gap:.75rem}
+  .drop .ic{width:40px;height:40px}
+  .ctrl-row{gap:.6rem}
+  .field{min-width:0;flex:1 1 100%}
+  .cso-vr{grid-template-columns:1fr 1fr;gap:.6rem}
+  input[type=date],input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%;min-height:2.7rem}
+  input[type=date]{-webkit-appearance:none;appearance:none;background:#fff;text-align:left}
+  .btn,.btn-open{min-height:2.6rem}
+  .ctrl-row .btn{width:100%;justify-content:center}
+  .ctrl-row > div[style*="align-items:flex-end"]{flex:1 1 100%}
+  .pf-ctrl{grid-template-columns:1fr}
+  .pf-w{grid-template-columns:1fr 1fr 1fr}
+
+  /* dropdown filter tidak keluar layar */
+  .filter-dropdown{min-width:0;flex:1 1 100%}
+  .filter-menu{min-width:0;width:100%;max-width:calc(100vw - 1.5rem);max-height:55vh}
+
+  /* KPI */
+  .kpis-auto{grid-template-columns:1fr 1fr;gap:.6rem}
+  .kpis-inb{gap:.6rem}
+  .grp.l,.grp.r{flex:1 1 100%;min-width:0;padding-left:0;border-left:0}
+  .grp.l{grid-template-columns:1fr 1fr;gap:.6rem}
+  .grp.r{grid-template-columns:1fr;gap:.6rem}
+  .kpi{padding:.75rem .7rem;gap:.6rem;border-radius:14px}
+  .ico{width:36px;height:36px;border-radius:11px}
+  .ico svg{width:18px;height:18px}
+  .kv{font-size:1.3rem}
+  .kl{font-size:.72rem}
+  .cso-k{padding:.8rem .85rem}
+  .cso-k b{font-size:1.35rem}
+
+  /* tabel & grafik */
+  .tw{max-height:70vh;border-radius:12px}
+  table{font-size:.76rem}
+  th{padding:.55rem .5rem;font-size:.68rem}
+  td{padding:.45rem .5rem}
+  .chart-box{height:240px}
+  .chart-box.tall{height:280px}
+  .hbar{gap:.4rem;font-size:.76rem}
+  .hbar .hn{flex-basis:105px}
+  .hbar .hv{flex-basis:78px}
+  .pfk .hn{flex-basis:90px}
+  .subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
+  .subtabs::-webkit-scrollbar{display:none}
+  .subtab{flex:none;white-space:nowrap;padding:.5rem .8rem}
+  .cso-title{font-size:.8rem;padding:.65rem .85rem}
+  .cso-grid{gap:.8rem}
+  .cso-rk{gap:.45rem;font-size:.78rem}
+
+  /* Digital Channel */
+  #digContent .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  #digContent .kpi{padding:9px 10px;gap:9px;min-height:78px}
+  #digContent .kic{flex:0 0 38px;height:38px;font-size:17px}
+  #digContent .kl{font-size:11.5px}
+  #digContent .kv{font-size:19px}
+  #digContent .ph{font-size:14px;padding:8px 12px}
+  #digContent .pb{height:auto!important}
+  #digContent .pb>.fill{height:270px;flex:none}
+  #digContent .flexrow{flex-direction:column;height:auto;align-items:stretch}
+  #digContent .flexrow>.fill{height:260px;flex:none;width:100%}
+  #digContent .legend{flex:none;width:100%}
+  #digContent .metric .mv{font-size:22px}
+  .nods{gap:6px}
+  .nod .np{font-size:19px}
+  .nod .nc{font-size:10px}
+  .top .tl{flex-basis:34%;font-size:12px}
+  .srow .sl{flex-basis:68px;font-size:11.5px}
+
+  /* panel login Admin/Pelihat & tombol melayang */
+  #ccGate .gbox{padding:1.4rem 1.1rem}
+  #ccGate h2{font-size:1.25rem}
+  #ccGate input{font-size:16px}
+  #ccBar{right:max(.6rem,env(safe-area-inset-right));bottom:calc(.6rem + env(safe-area-inset-bottom,0px));flex-wrap:wrap;max-width:calc(100vw - 1.2rem);justify-content:flex-end}
+  #ccBar button{padding:.5rem .7rem;font-size:.78rem}
+  #ccToast{max-width:calc(100vw - 2rem);bottom:calc(4.4rem + env(safe-area-inset-bottom,0px))}
+  #ccModal .box,#ccTok .box{padding:1.2rem}
+  #ccTok input{font-size:16px}
+}
+@media(max-width:380px){
+  .kpis-auto,.grp.l,#digContent .kpis{grid-template-columns:1fr}
+  .cso-vr{grid-template-columns:minmax(0,1fr)!important}
+  .nav-pill{padding:.45rem .65rem;font-size:.76rem}
+}
+</style>
 <script>
 /* Tampilan konsisten di semua ukuran laptop: desain dirancang di lebar 1536px
    lalu diskalakan proporsional (layout tidak berubah, hanya ukurannya). */
