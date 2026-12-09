@@ -782,20 +782,27 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
     </div>
 
     <div class="card">
-      <div class="sec"><span id="icOutUp"></span>Konfigurasi &amp; Upload Report</div>
+      <div class="sec"><span id="icOutUp"></span>Upload File Agent &amp; Campaign Production Report</div>
       <div class="up-grid">
-        <label class="drop" id="outDrop">
-          <input type="file" id="outFileAgent" accept=".xls,.xlsx" disabled>
-          <input type="file" id="outFileCamp" accept=".xls,.xlsx" disabled>
-          <span class="ic" id="icOutUp2"></span>
-          <span><b id="outFn">Pilih Jenis Report terlebih dahulu</b><span>Format file .xls / .xlsx</span></span>
-        </label>
+        <div style="display:flex;flex-direction:column;gap:1.1rem">
+          <label class="drop" id="outDropAgent" style="min-height:87px">
+            <input type="file" id="outFileAgent" accept=".xls,.xlsx">
+            <span class="ic" id="icOutUp2"></span>
+            <span><b id="outNameAgent">File AGENT PRODUCTION REPORT (.xls / .xlsx)</b><span>Report produksi per agent, dibaca otomatis</span></span>
+          </label>
+          <label class="drop" id="outDropCamp" style="min-height:87px">
+            <input type="file" id="outFileCamp" accept=".xls,.xlsx">
+            <span class="ic" id="icOutUp3"></span>
+            <span><b id="outNameCamp">File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)</b><span>Report produksi per campaign, dibaca otomatis</span></span>
+          </label>
+        </div>
         <div class="ctrl-box">
-          <div class="ctrl-row">
+          <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="outSt1">⬜ Agent Production Report: belum diunggah</div>
+          <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="outSt2">⬜ Campaign Production Report: belum diunggah</div>
+          <div class="ctrl-row" style="margin-top:.25rem">
             <div class="field">
               <label for="outMenu">Jenis Report</label>
               <select id="outMenu">
-                <option value="">-- Pilih Jenis Report --</option>
                 <option value="agent">Agent Production Report</option>
                 <option value="campaign">Campaign Production Report</option>
               </select>
@@ -808,7 +815,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
     </div>
 
     <div id="outBody">
-      <div class="welcome"><b>Pilih jenis report terlebih dahulu.</b>Gunakan pilihan Jenis Report di atas (Agent atau Campaign Production Report), lalu unggah file Excel Anda.</div>
+      <div class="welcome"><b>Belum ada file yang diunggah.</b>Unggah Agent atau Campaign Production Report di atas, lalu pilih Jenis Report untuk menampilkan dashboard-nya.</div>
     </div>
   </section>
 
@@ -1003,7 +1010,7 @@ $("icModDig").innerHTML = ico("msg", 26);
 $("icModOut").innerHTML = ico("trend", 26);
 $("icModKls").innerHTML = ico("layers", 26);
 ["icInbUp","icDigUp","icOutUp","icKlsUp"].forEach(id => $(id).innerHTML = ico("up", 19));
-["icInbUp2","icDigUp2","icDigUp3","icOutUp2","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
+["icInbUp2","icDigUp2","icDigUp3","icOutUp2","icOutUp3","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
 $("icInbCal").innerHTML = ico("cal", 19);
 $("icInbBar").innerHTML = ico("bar", 19);
 $("icInbAct").innerHTML = ico("act", 19);
@@ -1616,7 +1623,7 @@ const OUT_GROUPS = [
 const OUT_CATS = [["Tidak Tersambung",101,109,"#A8C6B5"],["Tidak Terkontak",201,209,"#7EB597"],["No Interest",301,309,"#4EA176"],["Not Qualified",401,409,"#2E8B5C"],["Follow Up",501,509,"#F2B83B"],["Deal",601,609,"#0B5A34"]];
 const OUT_CN = {};   // nama kode belum diketahui di format baru: grafik memakai nama kategori
 const OUT_MK = ['db','ut','cn','at','ct','it','br'], OUT_MH = ['DATA BASE','UTILIZED','CONNECTED','ATTEMPTED','CONTACTED','FOLLOW UP','DEAL'];
-const OUT_S = {mode:'', data:{agent:null, campaign:null}, buf:null, rows:null, page:'prod', ex:true, scope:'Semua program', minUt:100, w:[25,35,40], ch:null};
+const OUT_S = {mode:'agent', data:{agent:null, campaign:null}, buf:null, rows:null, page:'prod', ex:true, scope:'Semua program', minUt:100, w:[25,35,40], ch:null};
 
 const outL = s => { let n = 0; for(const c of s) n = n*26 + c.charCodeAt(0) - 64; return n - 1; };
 const outNorm = s => String(s).replace(/\s+/g,' ').trim().toLowerCase();
@@ -1849,7 +1856,7 @@ function renderOutbound(){
   const o = $("outBody"), p = outPeriode() || '-';
   if(p !== '-'){ $("outPeriodBox").hidden = false; $("outPeriodBox").innerHTML = `${ico("cal",24)}<div><small>Periode Laporan</small><b>${esc(p)}</b></div>`; }
   if(!OUT_S.mode){ o.innerHTML = '<div class="welcome"><b>Pilih jenis report terlebih dahulu.</b>Gunakan pilihan Jenis Report di atas, lalu unggah file Excel Anda.</div>'; return; }
-  if(!OUT_S.rows){ o.innerHTML = `<div class="welcome"><b>Belum ada file ${OUT_S.mode === 'agent' ? 'Agent Production Report' : 'Campaign Production Report'} yang diunggah.</b>Klik kotak upload di atas untuk memuat laporan.</div>`; return; }
+  if(!OUT_S.rows){ o.innerHTML = `<div class="welcome"><b>Belum ada file ${OUT_S.mode === 'agent' ? 'Agent Production Report' : 'Campaign Production Report'} yang diunggah.</b>Unggah di kotak ${OUT_S.mode === 'agent' ? 'pertama' : 'kedua'} di atas, atau ganti Jenis Report.</div>`; return; }
 
   const kpiBlock = t => {
     const items = [
@@ -1977,10 +1984,11 @@ function outActivate(){
   OUT_S.rows = d ? d.rows : null; OUT_S.buf = d ? d.buf : null;
 }
 function outSyncUi(){
-  const m = OUT_S.mode, d = OUT_S.data[m];
-  $("outFileAgent").disabled = $("outFileCamp").disabled = !m;
-  $("outDrop").htmlFor = m ? OUT_IN[m] : "";
-  $("outFn").textContent = !m ? "Pilih Jenis Report terlebih dahulu" : d ? d.name : "Klik untuk upload file report (.xls / .xlsx)";
+  const m = OUT_S.mode, A = OUT_S.data.agent, C = OUT_S.data.campaign;
+  $("outNameAgent").textContent = A ? A.name : "File AGENT PRODUCTION REPORT (.xls / .xlsx)";
+  $("outNameCamp").textContent = C ? C.name : "File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)";
+  $("outSt1").textContent = A ? "✅ Agent Production Report: " + A.name : "⬜ Agent Production Report: belum diunggah";
+  $("outSt2").textContent = C ? "✅ Campaign Production Report: " + C.name : "⬜ Campaign Production Report: belum diunggah";
   $("outTtl").textContent = m ? OUT_NM[m] : 'Production Report';
 }
 function outHomeStatus(){
@@ -2005,13 +2013,15 @@ Object.entries(OUT_IN).forEach(([mode, id]) => {
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:null});
         OUT_S.data[mode] = {buf, rows, name:f.name};
       }catch(err){ alert(f.name + ": " + err.message); return; }
-      if(OUT_S.mode === mode){ outActivate(); outSyncUi(); renderOutbound(); }
+      if(OUT_S.mode !== mode && !OUT_S.data[OUT_S.mode]){ OUT_S.mode = mode; $("outMenu").value = mode; OUT_S.page = 'prod'; }
+      outActivate(); outSyncUi(); if(OUT_S.mode === mode) renderOutbound();
       outHomeStatus();
     };
     rd.readAsArrayBuffer(f);
   };
 });
 $("outD1").onchange = $("outD2").onchange = renderOutbound;
+outSyncUi(); renderOutbound();
 
 /* ============================================================================
    MODULE 4: KLASIFIKASI CASE
@@ -2890,7 +2900,7 @@ $("csoDl").onclick = async () => {
 <script>
 (function(){
 const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",digPerf:"Digital - Performance Update",outFileAgent:"Outbound - Agent Production Report",outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
-const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",digPerfDrop:"digPerf",outDrop:()=>({agent:"outFileAgent",campaign:"outFileCamp"})[$("outMenu").value]||null,klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
+const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",digPerfDrop:"digPerf",outDropAgent:"outFileAgent",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
 const $=id=>document.getElementById(id);
 let cur={}, restoring=false, bypass=false, redo=false, tT;
 let dirty=new Set(), pubTimer=null, pubBusy=false, pubAgain=false;
@@ -3050,7 +3060,7 @@ async function publish(all){
 }
 $("ccSave").onclick=()=>publish(true);
 $("ccTokBtn").onclick=askToken;
-["klsBulan","csoYear","outMenu"].forEach(id=>$(id).addEventListener("change",()=>{if(mode==="admin"&&!restoring)schedulePublish();}));
+["klsBulan","csoYear"].forEach(id=>$(id).addEventListener("change",()=>{if(mode==="admin"&&!restoring)schedulePublish();}));
 
 ["dragover","dragenter"].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest(".drop");if(z&&DROPS[z.id]){e.preventDefault();z.classList.add("over");}}));
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(".drop");if(z)z.classList.remove("over");});
