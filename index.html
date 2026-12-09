@@ -583,7 +583,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           <p class="mod-desc">Analisis interaksi media sosial &amp; aplikasi (Instagram, Email, Play Store, Facebook, App Store), tren bulanan, serta cek konsistensi data.</p>
           <div class="mod-meta">
             <b>Format File Input</b>
-            File Rekapan Digital (sheet MASTER) &amp; file Digital Performance Update (.xls / .xlsx).
+            File Rekapan Digital dengan sheet bulanan Januari s.d. Desember (.xlsx).
           </div>
         </div>
         <div class="mod-foot">
@@ -729,30 +729,21 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
     </div>
 
     <div class="card">
-      <div class="sec"><span id="icDigUp"></span>Upload File Rekapan &amp; Performance Update</div>
+      <div class="sec"><span id="icDigUp"></span>Upload File Rekapan Digital</div>
       <div class="up-grid">
-        <div style="display:flex;flex-direction:column;gap:1.1rem">
-          <label class="drop" id="digRekapDrop" style="min-height:87px">
-            <input type="file" id="digRekap" accept=".xlsx,.xls">
-            <span class="ic" id="icDigUp2"></span>
-            <span><b id="digRekapName">File REKAPAN (MASTER) &mdash; Rekapan Digital (.xlsx)</b><span>File rekapan yang memiliki sheet MASTER, dibaca otomatis</span></span>
-          </label>
-          <label class="drop" id="digPerfDrop" style="min-height:87px">
-            <input type="file" id="digPerf" accept=".xlsx,.xls">
-            <span class="ic" id="icDigUp3"></span>
-            <span><b id="digPerfName">File PERFORMANCE UPDATE &mdash; Performa Digital (.xlsx)</b><span>File Performance Update per channel, dibaca otomatis</span></span>
-          </label>
-        </div>
+        <label class="drop" id="digRekapDrop">
+          <input type="file" id="digRekap" accept=".xlsx,.xls">
+          <span class="ic" id="icDigUp2"></span>
+          <span><b id="digRekapName">Pilih file Rekapan Digital (.xlsx)</b><span>Klik atau seret file ke kotak ini</span></span>
+        </label>
         <div class="ctrl-box">
-          <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="digSt1">⬜ Rekapan (MASTER): belum diunggah</div>
-          <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="digSt2">⬜ Performance Update: belum diunggah</div>
-          <div class="ctrl-row" id="digFilterRow" style="display:none;margin-top:.25rem">
-            <div class="field"><label for="digMonth">Bulan</label><select id="digMonth"></select></div>
-            <div class="field"><label>Dari Tgl</label><select id="digDFrom"></select></div>
-            <div class="field"><label>Sampai Tgl</label><select id="digDTo"></select></div>
+          <div class="ctrl-row" id="digFilterRow">
+            <div class="field"><label for="digMonth">Bulan</label><select id="digMonth" disabled><option value="all">Semua Bulan</option></select></div>
+            <div class="field"><label>Dari tanggal</label><select id="digDFrom" disabled></select></div>
+            <div class="field"><label>Sampai tanggal</label><select id="digDTo" disabled></select></div>
             <div class="filter-dropdown">
               <label style="font-size:.76rem;font-weight:700;color:var(--muted);display:block;margin-bottom:.3rem">Filter Channel</label>
-              <button type="button" class="filter-btn" id="digChBtn"><span id="digChText">Semua Channel</span> ▾</button>
+              <button type="button" class="filter-btn" id="digChBtn" disabled><span id="digChText">Semua Channel</span> ▾</button>
               <div class="filter-menu" id="digChMenu">
                 <div class="filter-actions">
                   <button type="button" onclick="digSelectAllCh(true)">Pilih Semua</button>
@@ -762,12 +753,13 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
               </div>
             </div>
           </div>
+          <div style="font-size:.78rem;color:var(--muted)" id="digSt1">Rentang tanggal aktif otomatis setelah file diunggah.</div>
         </div>
       </div>
     </div>
 
     <div id="digContent">
-      <div class="welcome"><b>Belum ada file Rekapan Digital.</b>Unggah file <b>REKAPAN_DIGITAL_...xlsx</b> (wajib) dan <b>DIGITAL_PERFORMANCE_UPDATE_...xlsx</b> (opsional untuk tren bulanan) di atas.</div>
+      <div class="welcome"><b>Belum ada file Rekapan Digital.</b>Unggah file <b>REKAP_DIGITAL_...xlsx</b> (sheet bulanan Januari s.d. Desember) di atas.</div>
     </div>
   </section>
 
@@ -788,12 +780,12 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       <div class="sec"><span id="icOutUp"></span>Upload File Agent &amp; Campaign Production Report</div>
       <div class="up-grid">
         <div style="display:flex;flex-direction:column;gap:1.1rem">
-          <label class="drop" id="outDropAgent" style="min-height:87px">
+          <label class="drop" id="outDropAgent">
             <input type="file" id="outFileAgent" accept=".xls,.xlsx">
             <span class="ic" id="icOutUp2"></span>
             <span><b id="outNameAgent">File AGENT PRODUCTION REPORT (.xls / .xlsx)</b><span>Report produksi per agent, dibaca otomatis</span></span>
           </label>
-          <label class="drop" id="outDropCamp" style="min-height:87px">
+          <label class="drop" id="outDropCamp">
             <input type="file" id="outFileCamp" accept=".xls,.xlsx">
             <span class="ic" id="icOutUp3"></span>
             <span><b id="outNameCamp">File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)</b><span>Report produksi per campaign, dibaca otomatis</span></span>
@@ -1019,7 +1011,7 @@ $("icModDig").innerHTML = ico("msg", 26);
 $("icModOut").innerHTML = ico("trend", 26);
 $("icModKls").innerHTML = ico("layers", 26);
 ["icInbUp","icDigUp","icOutUp","icKlsUp"].forEach(id => $(id).innerHTML = ico("up", 19));
-["icInbUp2","icDigUp2","icDigUp3","icOutUp2","icOutUp3","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
+["icInbUp2","icDigUp2","icOutUp2","icOutUp3","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
 $("icInbCal").innerHTML = ico("cal", 19);
 $("icInbBar").innerHTML = ico("bar", 19);
 $("icInbAct").innerHTML = ico("act", 19);
@@ -1080,8 +1072,98 @@ function inbEndMinutes(v){
   if(!m) return null;
   return (+m[1]%12 + (m[3].toUpperCase()==="PM" ? 12 : 0))*60 + +m[2];
 }
-function loadInbData(buf){
-  const wb = XLSX.read(buf, {type:"array"});
+/* ---- Format laporan per jam: satu sheet per bulan, satu blok per hari ----
+   Tiap blok: "Date:" | tanggal, "Split/Skill:" | nama, baris header ("Time", ...),
+   baris "Totals", lalu 48 baris slot 30 menit (kolom C = jam akhir slot, mis. 12:30AM). */
+const INB_SHEET_MONTHS = [["JAN",1],["FEB",2],["MAR",3],["APR",4],["MEI",5],["MAY",5],["JUN",6],["JUL",7],
+  ["AGU",8],["AUG",8],["SEP",9],["OKT",10],["OCT",10],["NOV",11],["DES",12],["DEC",12]];
+let INB_NOTE = "";
+const inbTxt = v => String(v ?? "").trim().toLowerCase();
+const inbIsDateLbl = v => /^date\s*:/.test(inbTxt(v));
+function inbSheetMonth(name){
+  const s = String(name).toUpperCase().replace(/HOURLY/g,"").replace(/[^A-Z]/g,"");
+  const hit = INB_SHEET_MONTHS.find(([k]) => s.startsWith(k));
+  return hit ? hit[1] : null;
+}
+function inbModal(arr){
+  const c = new Map(); arr.forEach(x => c.set(x, (c.get(x)||0) + 1));
+  let best = null, n = 0; c.forEach((v,k) => { if(v > n){ best = k; n = v; } });
+  return best;
+}
+function loadInbBlocks(wb){
+  const rows = [], seen = new Set(), fixedIn = [];
+  let nBlocks = 0, nDup = 0;
+  for(const name of wb.SheetNames){
+    const ws = wb.Sheets[name];
+    if(!ws || !ws["!ref"]) continue;
+    const rg = XLSX.utils.decode_range(ws["!ref"]); rg.s.r = 0; rg.s.c = 0;
+    ws["!ref"] = XLSX.utils.encode_range(rg);
+    const g = XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
+
+    // 1) kumpulkan blok harian di sheet ini
+    const blocks = [];
+    for(let i = 0; i < g.length; i++){
+      if(!inbIsDateLbl(g[i][0])) continue;
+      const iso = inbToISO(g[i][1]);
+      if(!iso) continue;
+      let hr = -1;
+      for(let k = i+1; k <= i+6 && k < g.length; k++){ if(inbTxt(g[k][0]) === "time"){ hr = k; break; } }
+      if(hr < 0) continue;
+      const hdr = {};
+      g[hr].forEach((v,c) => { const key = String(v ?? "").trim(); if(key && !(key in hdr)) hdr[key] = c; });
+      const miss = INB_REQ.filter(c => c !== "DATE" && !(c in hdr));
+      if(miss.length) throw new Error(`Sheet "${name}": kolom ${miss.join(", ")} tidak ditemukan pada tanggal ${iso}.`);
+      const slots = [];
+      for(let j = hr+1; j < g.length; j++){
+        const r = g[j];
+        if(inbIsDateLbl(r[0])) break;
+        if(inbTxt(r[0]) === "totals") continue;
+        const tm = inbEndMinutes(r[2]);
+        if(tm === null && typeof r[0] !== "number"){ if(slots.length) break; else continue; }
+        slots.push({
+          t: tm,
+          h: tm !== null ? Math.floor(((tm - 30) + 1440) % 1440 / 60) : Math.min(23, Math.floor(slots.length / 2)),
+          offered: inbNum(r[hdr["COF"]]), answered: inbNum(r[hdr["ACD Calls"]]),
+          abandoned: inbNum(r[hdr["Aban Calls"]]), within20: inbNum(r[hdr["Call within 20 sec"]])
+        });
+      }
+      if(slots.length) blocks.push({iso, slots});
+    }
+    if(!blocks.length) continue;
+    nBlocks += blocks.length;
+
+    // 2) samakan tanggal dengan bulan pada nama sheet (sel tanggal kadang salah bulan/tahun)
+    const sm = inbSheetMonth(name);
+    if(sm){
+      const yr = inbModal(blocks.map(b => inbParseISO(b.iso)).filter(p => p.m === sm).map(p => p.y));
+      if(yr){
+        const dim = new Date(Date.UTC(yr, sm, 0)).getUTCDate();
+        let fx = 0;
+        blocks.forEach(b => {
+          const p = inbParseISO(b.iso);
+          if((p.m !== sm || p.y !== yr) && p.d <= dim){
+            b.iso = `${yr}-${String(sm).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`; fx++;
+          }
+        });
+        if(fx) fixedIn.push(`${name.trim()} (${fx})`);
+      }
+    }
+
+    // 3) masukkan ke hasil; tanggal ganda antar-sheet dilewati agar tidak terhitung dua kali
+    blocks.forEach(b => {
+      if(seen.has(b.iso)){ nDup++; return; }
+      seen.add(b.iso);
+      b.slots.forEach(s => rows.push({d:b.iso, ...s}));
+    });
+  }
+  if(!nBlocks) return null;
+  const notes = [];
+  if(fixedIn.length) notes.push("Tanggal disamakan dengan nama sheet: " + fixedIn.join(", ") + ".");
+  if(nDup) notes.push(nDup + " tanggal ganda dilewati.");
+  INB_NOTE = notes.join(" ");
+  return rows;
+}
+function loadInbFlat(wb){
   let best = null;
   for(const name of wb.SheetNames){
     const raw = XLSX.utils.sheet_to_json(wb.Sheets[name], {defval:null});
@@ -1101,6 +1183,11 @@ function loadInbData(buf){
     else { seen[r.d] = (seen[r.d]||0) + 1; r.h = Math.min(23, Math.floor((seen[r.d]-1)/2)); }
   });
   return out;
+}
+function loadInbData(buf){
+  const wb = XLSX.read(buf, {type:"array"});
+  INB_NOTE = "";
+  return loadInbBlocks(wb) || loadInbFlat(wb);
 }
 function inbRates(o){
   o.abandon = inbPct(o.abandoned, o.offered);
@@ -1282,7 +1369,7 @@ function handleInbFile(file){
       ["inbD1","inbD2"].forEach(i => { const el = $(i); el.disabled = false; el.min = ds[0]; el.max = ds[ds.length-1]; });
       $("inbD1").value = ds[0]; $("inbD2").value = ds[ds.length-1];
       inbFillMonths();
-      $("inbHint").textContent = `Data tersedia ${inbFmtRange(ds[0], ds[ds.length-1])}.`;
+      $("inbHint").textContent = `Data tersedia ${inbFmtRange(ds[0], ds[ds.length-1])}.` + (INB_NOTE ? " " + INB_NOTE : "");
       $("inbWelcome").hidden = true;
       $("stHomeInb").textContent = "✔ File aktif: " + file.name;
       $("stHomeInb").classList.add("ready");
@@ -1312,15 +1399,16 @@ const DIG_CH_ICON = {
   Facebook:["f","#1877F2"],
   "App Store":["A","#2D9CF0"]
 };
-const DIG_CH_ALIAS = {"facebook":"Facebook","fb":"Facebook","email":"Email","email pengaduan":"Email","instagram":"Instagram","ig":"Instagram","play store":"Play Store","playstore":"Play Store","google play":"Play Store","app store":"App Store","appstore":"App Store"};
+const DIG_CH_ALIAS = {"facebook":"Facebook","fb":"Facebook","email":"Email","email pengaduan":"Email","instagram":"Instagram","ig":"Instagram","play store":"Play Store","playstore":"Play Store","google play":"Play Store","app store":"App Store","appstore":"App Store","google review":"Google Review","googlereview":"Google Review"};
 
-const DIG_STATE = {rekap:null, perf:null, page:"dash", from:1, to:31, channels:new Set(), allChannels:[], tab:"Kategori", sel:"auto"};
+const DIG_STATE = {rekap:null, rekapAll:null, perfFile:false, perf:null, page:"dash", from:1, to:31, channels:new Set(), allChannels:[], tab:"Kategori", sel:"auto"};
 let digCharts = [];
 const digKillCharts = () => { digCharts.forEach(c => c.destroy()); digCharts = []; };
 const digSum = (a, f) => a.reduce((s,x) => s + f(x), 0);
 function digGroupSum(arr, keyF){ const m = new Map(); arr.forEach(r => m.set(keyF(r), (m.get(keyF(r))||0) + r.count)); return m; }
 const digNormCh = s => { const k = String(s).replace(/\s+/g," ").trim().toLowerCase(); return DIG_CH_ALIAS[k] || String(s).trim().replace(/ \w/g, c => c.toUpperCase()); };
-const digNormCat = s => { const k = String(s==null?"":s).trim().toLowerCase(); return DIG_CATS.find(c => c.toLowerCase() === k) || DIG_UNCAT; };
+const DIG_CAT_ALIAS = {keluhan:"Pengaduan", kendala:"Pengaduan"};
+const digNormCat = s => { const k = String(s==null?"":s).trim().toLowerCase(); return DIG_CATS.find(c => c.toLowerCase() === k) || DIG_CAT_ALIAS[k] || DIG_UNCAT; };
 const digCleanTopic = s => String(s).replace(/\s+/g," ").trim().replace(/\s*\/\s*/g,"/");
 const digFmtPct1 = x => x.toFixed(1).replace(".",",") + "%";
 
@@ -1328,10 +1416,9 @@ function digSheetRows(ws){
   const r = XLSX.utils.decode_range(ws["!ref"]); r.s.r = 0; r.s.c = 0; ws["!ref"] = XLSX.utils.encode_range(r);
   return XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
 }
-function parseDigRekap(wb){
-  const name = wb.SheetNames.find(n => n.toUpperCase().includes("MASTER"));
-  if(!name) throw new Error("Sheet 'MASTER ...' tidak ditemukan.");
-  const rows = digSheetRows(wb.Sheets[name]);
+/* Format dataset: 1 file, 1 sheet per bulan (Januari s.d. November), tiap sheet berisi blok per channel dengan kolom tanggal 1-31.
+   Format lama (1 sheet "MASTER ..." untuk 1 bulan) tetap terbaca. */
+function digParseBlocks(rows){
   const g = (r,c) => (r<0 || r>=rows.length) ? null : (rows[r][c]===undefined ? null : rows[r][c]);
   const headers = [];
   for(let i=0; i<rows.length; i++){ const v = g(i,0); if(typeof v === "string" && v.trim().toUpperCase() === "NO") headers.push(i); }
@@ -1345,29 +1432,70 @@ function parseDigRekap(wb){
     if(!title) return;
     const channel = digNormCh(title);
     let htxt = []; for(let c=1; c<=5; c++) if(g(h,c)!=null) htxt.push(String(g(h,c)));
-    const m = /BULAN\s+([A-Za-z]+)\s+(\d{4})/i.exec(htxt.join(" "));
-    if(m && month == null && DIG_MONTH[m[1].toUpperCase()]){ month = DIG_MONTH[m[1].toUpperCase()]; year = +m[2]; }
-    let dr = null; for(let j=h+1; j<=h+4; j++){ if(g(j,3)===1 && g(j,4)===2){ dr = j; break; } }
+    const m = /BULAN\s+([A-Za-z]+)(?:\s+(\d{4}))?/i.exec(htxt.join(" "));
+    if(m){ if(month == null && DIG_MONTH[m[1].toUpperCase()]) month = DIG_MONTH[m[1].toUpperCase()]; if(year == null && m[2]) year = +m[2]; }
+    let dr = null, c0 = 3;
+    for(let j=h+1; j<=h+4 && dr==null; j++){ for(let c=2; c<=4; c++){ if(g(j,c)===1 && g(j,c+1)===2){ dr = j; c0 = c; break; } } }
     if(dr == null) return;
+    const catCol = c0 >= 3 ? c0-1 : -1;   // sheet tanpa kolom KATEGORI (mis. Maret/April): kategori = Tanpa Kategori
     const dayCols = {};
-    for(let c=3; c<40; c++){ const v = g(dr,c); if(typeof v === "number" && isFinite(v) && v>=1 && v<=31) dayCols[c] = Math.trunc(v); }
+    for(let c=c0; c<45; c++){ const v = g(dr,c); if(typeof v === "number" && isFinite(v) && v>=1 && v<=31) dayCols[c] = Math.trunc(v); }
     const end = k+1 < headers.length ? headers[k+1] : rows.length;
     for(let r=dr+1; r<end; r++){
       if(typeof g(r,0) === "string") break;
       const nm = g(r,1); if(nm == null || !String(nm).trim()) continue;
-      const cat = digNormCat(g(r,2)), topic = digCleanTopic(nm);
+      const cat = catCol >= 0 ? digNormCat(g(r,catCol)) : DIG_UNCAT, topic = digCleanTopic(nm);
       for(const c in dayCols){
         const v = g(r,+c);
         if(typeof v === "number" && isFinite(v) && v > 0) recs.push({channel, topic, tkey:topic.toLowerCase(), cat, day:dayCols[c], count:Math.round(v)});
       }
     }
   });
-  if(month == null){
-    const m = /([A-Za-z]+)\s+(\d{4})/.exec(name);
-    if(m && DIG_MONTH[m[1].toUpperCase()]){ month = DIG_MONTH[m[1].toUpperCase()]; year = +m[2]; }
+  return {recs, month, year};
+}
+function digMonthSheets(wb){
+  return wb.SheetNames.map(n => { const w = String(n).trim().split(/[\s_\-]+/)[0].toUpperCase(); return DIG_MONTH[w] ? {name:n, month:DIG_MONTH[w]} : null; }).filter(Boolean);
+}
+function digIsMonthlyRekap(wb){
+  return digMonthSheets(wb).some(s => {
+    const rows = digSheetRows(wb.Sheets[s.name]);
+    return rows.slice(0, 40).some(r => r && typeof r[1] === "string" && r[1].trim().toUpperCase() === "JENIS PENGADUAN");
+  });
+}
+function parseDigRekap(wb, fname){
+  const master = wb.SheetNames.find(n => n.toUpperCase().includes("MASTER"));
+  const yFile = (/(20\d{2})/.exec(fname || "") || [])[1];
+  if(master){   // format lama: 1 sheet MASTER = 1 bulan
+    const {recs, month, year} = digParseBlocks(digSheetRows(wb.Sheets[master]));
+    let mo = month, yr = year;
+    if(mo == null){
+      const m = /([A-Za-z]+)\s+(\d{4})/.exec(master);
+      if(m && DIG_MONTH[m[1].toUpperCase()]){ mo = DIG_MONTH[m[1].toUpperCase()]; yr = yr || +m[2]; }
+    }
+    if(mo == null) throw new Error("Bulan/tahun tidak terbaca dari file rekapan.");
+    const R = {df:recs, month:mo, year:yr || (yFile ? +yFile : new Date().getFullYear()), all:null, perf:null};
+    R.all = {[mo]: R};
+    return R;
   }
-  if(month == null) throw new Error("Bulan/tahun tidak terbaca dari file rekapan.");
-  return {df:recs, month, year};
+  const sheets = digMonthSheets(wb);
+  if(!sheets.length) throw new Error("Sheet bulanan (Januari, Februari, dst.) tidak ditemukan.");
+  let yr = null; const byMonth = {};
+  sheets.forEach(sh => {
+    const {recs, year} = digParseBlocks(digSheetRows(wb.Sheets[sh.name]));
+    if(year && !yr) yr = year;
+    if(recs.length) byMonth[sh.month] = (byMonth[sh.month] || []).concat(recs);
+  });
+  const months = Object.keys(byMonth).map(Number).sort((a,b) => a-b);
+  if(!months.length) throw new Error("Tidak ada data interaksi yang terbaca dari sheet bulanan.");
+  yr = yr || (yFile ? +yFile : new Date().getFullYear());
+  const all = {};
+  months.forEach(m => { all[m] = {df:byMonth[m], month:m, year:yr}; });
+  const R = all[months[months.length-1]];   // default tampil: bulan terakhir yang terisi
+  R.all = all;
+  const pm = new Map();
+  months.forEach(m => byMonth[m].forEach(r => { const k = m + "|" + r.channel + "|" + r.cat; pm.set(k, (pm.get(k)||0) + r.count); }));
+  R.perf = [...pm].map(([k,v]) => { const a = k.split("|"); return {month:+a[0], channel:a[1], cat:a[2], count:v}; });
+  return R;
 }
 function parseDigPerf(wb){
   for(const name of wb.SheetNames){
@@ -1481,7 +1609,6 @@ function renderDigital(){
     <div class="subtabs noprint">
       <button class="subtab ${DIG_STATE.page==='dash'?'on':''}" onclick="DIG_STATE.page='dash';renderDigital()">📊 Dashboard Ringkasan</button>
       <button class="subtab ${DIG_STATE.page==='trend'?'on':''}" onclick="DIG_STATE.page='trend';renderDigital()">🗓️ Tren Bulanan</button>
-      <button class="subtab ${DIG_STATE.page==='check'?'on':''}" onclick="DIG_STATE.page='check';renderDigital()">🔍 Cek Konsistensi</button>
       <button class="subtab ${DIG_STATE.page==='detail'?'on':''}" onclick="DIG_STATE.page='detail';renderDigital()">📄 Data Detail</button>
     </div>`;
 
@@ -1580,7 +1707,7 @@ function renderDigital(){
     digCharts.push(new Chart($("cDigCh"), donutCfg(byCh.map(x => x[0]), byCh.map(x => x[1]), byCh.map(x => DIG_CH_COLOR[x[0]]||"#888"))));
     digCharts.push(new Chart($("cDigCat"), donutCfg(catsShow, catsShow.map(cat), catsShow.map(c => DIG_CAT_COLOR[c]))));
   } else if(DIG_STATE.page === "trend"){
-    if(!DIG_STATE.perf){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Unggah file <b>DIGITAL_PERFORMANCE_UPDATE_...xlsx</b> untuk melihat tren bulanan.</div>'; return; }
+    if(!DIG_STATE.perf){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Tren bulanan tersedia jika file rekapan memiliki sheet bulanan (Januari, Februari, dst.).</div>'; return; }
     const p = DIG_STATE.perf;
     const tot = Array.from({length:12}, (_,i) => digSum(p.filter(r => r.month === i+1), r => r.count));
     const tmSel = typeof sel === "number" ? sel : (month || Math.max(1, ...tot.map((v,i) => v > 0 ? i+1 : 0)));
@@ -1657,16 +1784,22 @@ function renderDigital(){
     };
   }
 }
+function digFillDays(R){
+  const {month, year, df} = R, md = new Date(year, month, 0).getDate(), last = df.length ? Math.min(Math.max(...df.map(r => r.day)), md) : md;
+  const opts = Array.from({length:md}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join("");
+  $("digDFrom").innerHTML = opts; $("digDTo").innerHTML = opts;
+  DIG_STATE.from = 1; DIG_STATE.to = last; $("digDFrom").value = 1; $("digDTo").value = last;
+}
+function digPickMonth(){
+  const A = DIG_STATE.rekapAll, v = DIG_STATE.sel;
+  if(A && typeof v === "number" && A[v] && DIG_STATE.rekap !== A[v]){ DIG_STATE.rekap = A[v]; digFillDays(A[v]); }
+}
 function digSetup(){
+  ["digMonth","digDFrom","digDTo","digChBtn"].forEach(id => $(id).disabled = false);
   const R = DIG_STATE.rekap, P = DIG_STATE.perf, cm = new Map();
   (R ? R.df : []).forEach(r => cm.set(r.channel, (cm.get(r.channel)||0) + r.count));
   (P || []).forEach(r => cm.set(r.channel, (cm.get(r.channel)||0) + r.count));
-  if(R){
-    const {month, year, df} = R, md = new Date(year, month, 0).getDate(), last = Math.min(Math.max(...df.map(r => r.day)), md);
-    const opts = Array.from({length:md}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join("");
-    $("digDFrom").innerHTML = opts; $("digDTo").innerHTML = opts;
-    DIG_STATE.from = 1; DIG_STATE.to = last; $("digDFrom").value = 1; $("digDTo").value = last;
-  }
+  if(R) digFillDays(R);
   DIG_STATE.allChannels = [...cm].sort((a,b) => b[1]-a[1]).map(x => x[0]);
   DIG_STATE.channels = new Set(DIG_STATE.allChannels);
   digFillMonths();
@@ -1695,13 +1828,12 @@ const digHandle = async e => {
   for(const f of e.target.files){
     try{
       const wb = XLSX.read(await f.arrayBuffer(), {type:"array"});
-      if(wb.SheetNames.some(n => n.toUpperCase().includes("MASTER"))){
-        DIG_STATE.rekap = parseDigRekap(wb);
-        $("digSt1").style.color = "#0B5A34"; $("digSt1").textContent = "✅ Rekapan: " + f.name;
-      } else {
-        DIG_STATE.perf = parseDigPerf(wb);
-        $("digSt2").style.color = "#0B5A34"; $("digSt2").textContent = "✅ Performance Update: " + f.name;
-      }
+      if(!(wb.SheetNames.some(n => n.toUpperCase().includes("MASTER")) || digIsMonthlyRekap(wb)))
+        throw new Error("Format file tidak dikenali. Pastikan file rekapan memiliki sheet bulanan (Januari, Februari, dst.).");
+      const R = parseDigRekap(wb, f.name);
+      DIG_STATE.rekap = R; DIG_STATE.rekapAll = R.all; DIG_STATE.sel = "auto";
+      DIG_STATE.perf = R.perf || null;   // tren bulanan dihitung dari sheet bulanan di file yang sama
+      $("digSt1").style.color = "#0B5A34"; $("digSt1").style.fontWeight = "600"; $("digSt1").textContent = "✅ Rekapan: " + f.name;
       digSetup();
       $("stHomeDig").textContent = "✔ File aktif: " + f.name;
       $("stHomeDig").classList.add("ready");
@@ -1709,8 +1841,8 @@ const digHandle = async e => {
   }
   renderDigital();
 };
-$("digMonth").onchange = e => { DIG_STATE.sel = e.target.value === "all" ? "all" : +e.target.value; renderDigital(); };
-$("digRekap").onchange = digHandle; $("digPerf").onchange = digHandle;
+$("digMonth").onchange = e => { DIG_STATE.sel = e.target.value === "all" ? "all" : +e.target.value; digPickMonth(); renderDigital(); };
+$("digRekap").onchange = digHandle;
 
 /* ============================================================================
    MODULE 3: OUTBOUND / PRODUCTION REPORT
@@ -3005,11 +3137,14 @@ $("csoDl").onclick = async () => {
 #ccTok button.ok{background:var(--dark);border-color:var(--dark);color:#fff}
 #ccBar button{font:inherit;font-weight:700;font-size:.84rem;border:0;cursor:pointer;border-radius:10px;padding:.5rem .95rem;background:transparent;color:var(--muted);display:flex;align-items:center;gap:.45rem}
 #ccBar button:hover{background:var(--mint);color:var(--dark)}
+/* ukuran kotak upload seragam di semua halaman */
+.drop{box-sizing:border-box;height:96px;min-height:96px}
+.up-grid > .drop{align-self:center}
 .drop > span:not(.ic){min-width:0;flex:1}
 .drop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drop > span:not(.ic) > span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ctrl-box{min-width:0}
-#digSt1,#digSt2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#digSt1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ccModal{position:fixed;inset:0;z-index:9999;background:rgba(7,40,24,.45);display:none;align-items:center;justify-content:center;padding:1rem}
 #ccModal.show{display:flex}
 #ccModal .box{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:1.5rem 1.6rem;box-shadow:0 20px 60px rgba(7,40,24,.3)}
@@ -3072,8 +3207,8 @@ $("csoDl").onclick = async () => {
 </div></div>
 <script>
 (function(){
-const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",digPerf:"Digital - Performance Update",outFileAgent:"Outbound - Agent Production Report",outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
-const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",digPerfDrop:"digPerf",outDropAgent:"outFileAgent",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
+const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",outFileAgent:"Outbound - Agent Production Report",outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
+const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",outDropAgent:"outFileAgent",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
 const $=id=>document.getElementById(id);
 let cur={}, restoring=false, bypass=false, redo=false, tT;
 let dirty=new Set(), pubTimer=null, pubBusy=false, pubAgain=false;
@@ -3088,7 +3223,7 @@ function ask(title,msg,single){return new Promise(res=>{
 });}
 const hasData=id=>(cur[id]||[]).length>0;
 function b64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>rej(r.error);r.readAsDataURL(f);});}
-async function kindOf(f){try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array",bookSheets:true});return wb.SheetNames.some(n=>n.toUpperCase().includes("MASTER"))?"rekap":"perf";}catch(e){return "perf";}}
+async function kindOf(f){try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array",bookSheets:true});return wb.SheetNames.some(n=>n.toUpperCase().includes("MASTER")||/^(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b/i.test(n.trim()))?"rekap":"perf";}catch(e){return "perf";}}
 
 /* ---- gerbang upload + konfirmasi ---- */
 document.addEventListener("click",async e=>{
@@ -3237,7 +3372,7 @@ $("ccTokBtn").onclick=askToken;
 
 ["dragover","dragenter"].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest(".drop");if(z&&DROPS[z.id]){e.preventDefault();z.classList.add("over");}}));
 document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(".drop");if(z)z.classList.remove("over");});
-document.addEventListener("change",e=>{const i=e.target;if((i.id==="digRekap"||i.id==="digPerf")&&i.files[0])$(i.id+"Name").textContent=i.files[0].name;},true);
+document.addEventListener("change",e=>{const i=e.target;if(i.id==="digRekap"&&i.files[0])$(i.id+"Name").textContent=i.files[0].name;},true);
 
 /* ---- layar pilih Admin / Pelihat ---- */
 $("gLogo").innerHTML=$("logoIcon").innerHTML;
