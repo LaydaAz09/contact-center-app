@@ -753,7 +753,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
               </div>
             </div>
           </div>
-          <div style="font-size:.78rem;color:var(--muted)" id="digSt1">Rentang tanggal aktif otomatis setelah file diunggah.</div>
         </div>
       </div>
     </div>
@@ -792,8 +791,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           </label>
         </div>
         <div class="ctrl-box">
-          <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="outSt1">⬜ Agent Production Report: belum diunggah</div>
-          <div style="font-size:.82rem;font-weight:600;color:var(--muted)" id="outSt2">⬜ Campaign Production Report: belum diunggah</div>
           <div class="ctrl-row" style="margin-top:.25rem">
             <div class="field">
               <label for="outMenu">Jenis Report</label>
@@ -1389,6 +1386,8 @@ $("inbD1").onchange = $("inbD2").onchange = () => { if(INB_DATA) $("inbMonth").v
    ============================================================================ */
 const BULAN_EN = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
 const DIG_MONTH = {}; MONTHS_ID.forEach((n,i) => DIG_MONTH[n.toUpperCase()] = i+1); BULAN_EN.forEach((n,i) => DIG_MONTH[n] = i+1);
+const DIG_MON_ABBR = {JAN:1,FEB:2,PEB:2,PEBRUARI:2,MAR:3,APR:4,MEI:5,MAY:5,JUN:6,JUL:7,AGU:8,AGT:8,AGS:8,AUG:8,SEP:9,SEPT:9,OKT:10,OCT:10,NOV:11,NOP:11,NOPEMBER:11,DES:12,DEC:12};
+const digMonthOf = s => { const m = /^[A-Za-z]+/.exec(String(s==null?"":s).trim()); if(!m) return null; const k = m[0].toUpperCase(); return DIG_MONTH[k] || DIG_MON_ABBR[k] || null; };
 const DIG_CATS = ["Informasi","Permintaan","Pengaduan"], DIG_UNCAT = "Tanpa Kategori";
 const DIG_CAT_COLOR = {Informasi:"#2F80ED", Permintaan:"#F5B301", Pengaduan:"#E91E63", [DIG_UNCAT]:"#B6BDC9"};
 const DIG_CH_COLOR = {Instagram:"#E91E63", Email:"#F5A623", "Play Store":"#34A853", Facebook:"#1877F2", "App Store":"#5AC8FA"};
@@ -1454,7 +1453,7 @@ function digParseBlocks(rows){
   return {recs, month, year};
 }
 function digMonthSheets(wb){
-  return wb.SheetNames.map(n => { const w = String(n).trim().split(/[\s_\-]+/)[0].toUpperCase(); return DIG_MONTH[w] ? {name:n, month:DIG_MONTH[w]} : null; }).filter(Boolean);
+  return wb.SheetNames.map(n => { const mo = digMonthOf(n); return mo ? {name:n, month:mo} : null; }).filter(Boolean);
 }
 function digIsMonthlyRekap(wb){
   return digMonthSheets(wb).some(s => {
@@ -1507,8 +1506,8 @@ function parseDigPerf(wb){
     const cols = [], seen = new Set(); let cur = null, skipping = false;
     for(let c=4; c<maxcol; c++){
       const mv = g(mrow,c);
-      if(typeof mv === "string" && DIG_MONTH[mv.trim().toUpperCase()]){
-        const mn = DIG_MONTH[mv.trim().toUpperCase()];
+      if(typeof mv === "string" && digMonthOf(mv)){
+        const mn = digMonthOf(mv);
         if(seen.has(mn)) skipping = true; else { skipping = false; seen.add(mn); }
         cur = mn;
       }
@@ -1584,6 +1583,12 @@ function digFillMonths(){
   $("digMonth").innerHTML = (DIG_STATE.perf ? '<option value="all">Semua Bulan</option>' : '') +
     digMonthList().map(m => `<option value="${m}">${MONTHS_ID[m-1]}${yr}</option>`).join("");
 }
+function digTopicRecs(sel){
+  const A = DIG_STATE.rekapAll, R = DIG_STATE.rekap; if(!A) return [];
+  const ms = sel === "all" ? Object.keys(A).map(Number) : (A[sel] ? [sel] : []);
+  const dayF = R && sel === R.month;
+  return ms.flatMap(m => A[m].df).filter(r => DIG_STATE.channels.has(r.channel) && (!dayF || (r.day >= DIG_STATE.from && r.day <= DIG_STATE.to)));
+}
 function renderDigital(){
   digKillCharts();
   const R = DIG_STATE.rekap, P = DIG_STATE.perf;
@@ -1620,14 +1625,13 @@ function renderDigital(){
     else if(sel === "all"){ avgLbl = "Rata-rata<br>per Bulan"; avgVal = total/(new Set(d.map(r => r.month)).size || 1); avgSub = "interaksi/bulan"; }
     else { avgLbl = "Rata-rata<br>per Hari"; avgVal = total/new Date(year || new Date().getFullYear(), sel, 0).getDate(); avgSub = "interaksi/hari"; }
     const trendTitle = hasDaily ? "📈 Tren Interaksi Digital Harian" : sel === "all" ? "📈 Tren Interaksi Digital Bulanan" : "📊 Interaksi per Channel &amp; Kategori";
-    const topNote = `<div class="note-box">ℹ Detail topik hanya tersedia dari file Rekapan${R ? " (" + mName + " " + year + ")" : ""}. ${R ? "Pilih bulan tersebut untuk melihat Top 5 Topik." : "Unggah file Rekapan untuk melihatnya."}</div>`;
     const byCh = [...digGroupSum(d, r => r.channel)].sort((a,b) => b[1] - a[1]);
     const byCatM = digGroupSum(d, r => r.cat), cat = c => byCatM.get(c) || 0;
     const nI = cat("Informasi"), nP = cat("Permintaan"), nG = cat("Pengaduan"), nU = cat(DIG_UNCAT);
     const [topCh, topN] = byCh[0];
     const catsShow = [...DIG_CATS, DIG_UNCAT].filter(c => cat(c) > 0);
     const tm = new Map();
-    (hasDaily ? d : []).forEach(r => { let o = tm.get(r.tkey); if(!o){ o = {total:0, v:{}}; tm.set(r.tkey, o); } o.total += r.count; o.v[r.topic] = (o.v[r.topic]||0) + r.count; });
+    digTopicRecs(sel).forEach(r => { let o = tm.get(r.tkey); if(!o){ o = {total:0, v:{}}; tm.set(r.tkey, o); } o.total += r.count; o.v[r.topic] = (o.v[r.topic]||0) + r.count; });
     const top = [...tm.values()].map(o => ({name:Object.entries(o.v).sort((a,b) => b[1]-a[1])[0][0], n:o.total})).sort((a,b) => b.n - a.n).slice(0,5);
     const tmax = top[0]?.n || 1;
     const pc = byCh.map(([ch]) => { const o = {}; [...DIG_CATS, DIG_UNCAT].forEach(c => o[c] = digSum(d.filter(r => r.channel===ch && r.cat===c), r => r.count)); return [ch, o]; });
@@ -1655,10 +1659,9 @@ function renderDigital(){
       </div>
       <div class="row r3">
         <div class="panel"><div class="ph">👥 Kategori Interaksi Digital</div><div class="pb" style="height:360px"><div class="flexrow">
-          <div class="fill"><canvas id="cDigCat"></canvas></div><div class="legend">${legendRows(catsShow.map(c => [c, cat(c), DIG_CAT_COLOR[c]]), false)}</div></div>
-          <div class="note-box">ℹ ${nU ? `Terdapat ${inbInt(nU)} interaksi (${digFmtPct1(nU/total*100)}) tanpa kategori pada data sumber.` : "Seluruh interaksi sudah memiliki kategori pada data sumber."}</div></div></div>
+          <div class="fill"><canvas id="cDigCat"></canvas></div><div class="legend">${legendRows(catsShow.map(c => [c, cat(c), DIG_CAT_COLOR[c]]), false)}</div></div></div></div>
         <div class="panel"><div class="ph">📌 Top 5 Topik Interaksi Digital</div><div class="pb" style="height:360px"><div class="tops">
-          ${!top.length ? topNote : ""}${top.map(t => `<div class="top"><div class="tl" title="${esc(t.name)}">${esc(t.name)}</div><div class="tb"><div class="bar" style="width:${t.n/tmax*78}%"></div><div class="tv">${inbInt(t.n)}</div></div></div>`).join("")}</div></div></div>
+          ${top.map(t => `<div class="top"><div class="tl" title="${esc(t.name)}">${esc(t.name)}</div><div class="tb"><div class="bar" style="width:${t.n/tmax*78}%"></div><div class="tv">${inbInt(t.n)}</div></div></div>`).join("")}</div></div></div>
         <div class="panel"><div class="ph">📶 Nature of Demand per Channel</div><div class="pb" style="height:360px">
           <div class="nods">${nod("Informasi",nI,"#E3EEFC",DIG_CAT_COLOR.Informasi,"ℹ")}${nod("Permintaan",nP,"#FFF1CC","#C98F00","📋")}${nod("Pengaduan",nG,"#FCE0E8",DIG_CAT_COLOR.Pengaduan,"⚠")}</div>
           <div class="stk">${pc.map(([ch,o]) => {
@@ -1668,8 +1671,7 @@ function renderDigital(){
               return `<span style="width:${p}%;background:${DIG_CAT_COLOR[c]}" title="${c}: ${inbInt(o[c])}">${p >= 12 ? Math.round(p)+"%" : ""}</span>`;
             }).join("")}</div></div>`;
           }).join("")}</div>
-          <div class="slg">${catsShow.map(c => `<span><i style="background:${DIG_CAT_COLOR[c]}"></i>${c}</span>`).join("")}</div>
-          <div class="note-box">ℹ Persentase permintaan, informasi, dan pengaduan per channel dihitung berdasarkan klasifikasi data sumber yang tersedia.</div></div></div>
+          <div class="slg">${catsShow.map(c => `<span><i style="background:${DIG_CAT_COLOR[c]}"></i>${c}</span>`).join("")}</div></div></div>
       </div>
       <div class="noprint"><button class="btn ghost" onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>`;
 
@@ -1765,9 +1767,9 @@ function renderDigital(){
       ${mk(byCh, "Channel", true)}<h2 class="pt">Per kategori</h2>${mk(byCat, "Kategori", false)}
       <p style="font-size:12px;color:var(--muted)">Angka rekapan dihitung penuh 1 bulan (tanpa filter tanggal/channel).</p>`;
   } else if(DIG_STATE.page === "detail"){
-    if(!hasDaily){ $("digContent").innerHTML = navHtml + `<div class="msg-warn">Data detail per topik hanya tersedia untuk bulan Rekapan${R ? " (<b>" + mName + " " + year + "</b>)" : ""}. ${R ? "Pilih bulan tersebut pada dropdown Bulan." : "Unggah file Rekapan terlebih dahulu."}</div>`; return; }
-    if(!d.length){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Tidak ada data untuk filter tanggal/channel yang dipilih.</div>'; return; }
-    const m = new Map(); d.forEach(r => { const k = r.channel+"|"+r.topic+"|"+r.cat; m.set(k, (m.get(k)||0) + r.count); });
+    const dt = digTopicRecs(sel);
+    if(!dt.length){ $("digContent").innerHTML = navHtml + '<div class="msg-warn">Tidak ada data untuk filter bulan/tanggal/channel yang dipilih.</div>'; return; }
+    const m = new Map(); dt.forEach(r => { const k = r.channel+"|"+r.topic+"|"+r.cat; m.set(k, (m.get(k)||0) + r.count); });
     const rows = [...m].map(([k,v]) => [...k.split("|"), v]).sort((a,b) => b[3] - a[3]);
     $("digContent").innerHTML = navHtml + `
       <div class="card">
@@ -1780,7 +1782,7 @@ function renderDigital(){
     $("digCsvBtn").onclick = () => {
       const csv = "\uFEFFChannel,Topik,Kategori,Jumlah\n" + rows.map(r => [r[0], `"${r[1].replace(/"/g,'""')}"`, r[2], r[3]].join(",")).join("\n");
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
-      a.download = `detail_interaksi_${mName}_${year}.csv`; a.click();
+      a.download = `detail_interaksi_${sel === "all" ? "semua_bulan" : MONTHS_ID[sel-1]}_${year||""}.csv`; a.click();
     };
   }
 }
@@ -1833,7 +1835,6 @@ const digHandle = async e => {
       const R = parseDigRekap(wb, f.name);
       DIG_STATE.rekap = R; DIG_STATE.rekapAll = R.all; DIG_STATE.sel = "auto";
       DIG_STATE.perf = R.perf || null;   // tren bulanan dihitung dari sheet bulanan di file yang sama
-      $("digSt1").style.color = "#0B5A34"; $("digSt1").style.fontWeight = "600"; $("digSt1").textContent = "✅ Rekapan: " + f.name;
       digSetup();
       $("stHomeDig").textContent = "✔ File aktif: " + f.name;
       $("stHomeDig").classList.add("ready");
@@ -2242,8 +2243,6 @@ function outSyncUi(){
   const m = OUT_S.mode, A = OUT_S.data.agent, C = OUT_S.data.campaign;
   $("outNameAgent").textContent = A ? A.name : "File AGENT PRODUCTION REPORT (.xls / .xlsx)";
   $("outNameCamp").textContent = C ? C.name : "File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)";
-  $("outSt1").textContent = A ? "✅ Agent Production Report: " + A.name : "⬜ Agent Production Report: belum diunggah";
-  $("outSt2").textContent = C ? "✅ Campaign Production Report: " + C.name : "⬜ Campaign Production Report: belum diunggah";
   $("outTtl").textContent = m ? OUT_NM[m] : 'Production Report';
 }
 function outHomeStatus(){
@@ -3144,7 +3143,6 @@ $("csoDl").onclick = async () => {
 .drop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drop > span:not(.ic) > span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ctrl-box{min-width:0}
-#digSt1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ccModal{position:fixed;inset:0;z-index:9999;background:rgba(7,40,24,.45);display:none;align-items:center;justify-content:center;padding:1rem}
 #ccModal.show{display:flex}
 #ccModal .box{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:1.5rem 1.6rem;box-shadow:0 20px 60px rgba(7,40,24,.3)}
