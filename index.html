@@ -277,6 +277,52 @@ tr.group td{background:#E3F2E9!important;color:var(--dark);font-weight:800;text-
 .hbar .hv{flex:0 0 95px;font-weight:700;text-align:left}
 
 /* SUB-TABS */
+
+.dm-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem}
+.dm{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:132px;padding:.9rem .7rem;border:1.5px dashed #B7D8C5;border-radius:16px;background:#F7FBF9;cursor:pointer;text-align:center;transition:.18s}
+.dm:hover{border-color:var(--mid);background:#fff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,90,52,.10)}
+.dm.on{border-style:solid;border-color:#7EB597;background:linear-gradient(160deg,#EAF6EF,#fff);cursor:default}
+.dm.on:hover{transform:none}
+.dm input{display:none}
+.dm-n{font-weight:800;font-size:.95rem;color:var(--dark)}
+.dm-plus{width:34px;height:34px;border-radius:50%;background:var(--mint);color:var(--dark);display:grid;place-items:center;font-size:1.2rem;font-weight:700}
+.dm-s{font-size:.74rem;font-weight:700;color:var(--mid)}
+.dm-f{font-size:.72rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-b{margin-top:.15rem;font-size:.74rem;font-weight:700;color:var(--dark);background:#fff;border:1px solid var(--line);padding:.25rem .8rem;border-radius:999px;cursor:pointer}
+.dm-x{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:0;background:#fff;color:var(--muted);cursor:pointer;font-size:.68rem;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.dm-x:hover{background:var(--redbg);color:#C62828}
+.dm-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0}
+.dm-pills button{border:1px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:.82rem;font-weight:700;padding:.45rem 1rem;border-radius:999px;cursor:pointer}
+.dm-pills button.on{background:var(--dark);border-color:var(--dark);color:#fff}
+.dm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+@media(max-width:900px){.dm-two{grid-template-columns:1fr}}
+@media(max-width:900px){.dm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.dm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.dk-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
+.dk{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:.9rem 1rem;cursor:pointer;transition:.18s;box-shadow:0 2px 6px rgba(11,90,52,.04)}
+.dk:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,90,52,.12)}
+.dk.sel{background:linear-gradient(160deg,#fff,#F1F9F4);box-shadow:0 0 0 2px var(--c),0 10px 24px rgba(11,90,52,.12)}
+.dk-i{font-size:1.15rem}
+.dk-l{font-size:.74rem;font-weight:700;color:var(--muted);margin-top:.2rem}
+.dk-v{font-size:1.65rem;font-weight:800;color:var(--c);line-height:1.15;margin:.1rem 0}
+.dk-s{font-size:.72rem;color:var(--muted);font-weight:600}
+.dk-two{display:grid;grid-template-columns:1.4fr 1fr;gap:1rem;margin-bottom:1rem}
+.dk-two .card{margin-bottom:0}
+.fn-w{display:flex;flex-direction:column;gap:.7rem}
+.fn{display:grid;grid-template-columns:96px 1fr 124px;align-items:center;gap:.7rem}
+.fn-l{font-size:.8rem;font-weight:700;color:var(--dark)}
+.fn-t{background:#EEF5F1;border-radius:999px;height:22px;overflow:hidden}
+.fn-b{height:100%;border-radius:999px;transition:width .5s}
+.fn-v{display:flex;flex-direction:column;line-height:1.2;font-size:.9rem;color:var(--dark)}
+.fn-v small{font-size:.68rem;color:var(--muted);font-weight:600}
+.ins-w{display:flex;flex-direction:column;gap:.75rem}
+.ins{display:flex;gap:.7rem;align-items:flex-start;background:#F7FBF9;border:1px solid var(--line);border-radius:12px;padding:.65rem .8rem;font-size:.86rem;color:var(--ink)}
+.ins>span{font-size:1.2rem}
+.ins small{display:block;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.dm-hint{font-size:.76rem;color:var(--muted);margin:-.2rem 0 .6rem}
+@media(max-width:1100px){.dk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dk-two{grid-template-columns:1fr}}
+@media(max-width:520px){.dk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fn{grid-template-columns:78px 1fr 100px}}
 .subtabs{
   display:inline-flex;gap:.35rem;background:#E4EDE8;padding:.3rem;
   border-radius:12px;margin-bottom:1rem;flex-wrap:wrap;
@@ -2099,7 +2145,7 @@ function outPerfInit(subs, p){
   draw();
 }
 
-function renderOutbound(){
+function outRenderMain(){
   const o = $("outBody"), p = outPeriode() || '-';
   if(p !== '-'){ $("outPeriodBox").hidden = false; $("outPeriodBox").innerHTML = `${ico("cal",24)}<div><small>Periode Laporan</small><b>${esc(p)}</b></div>`; }
   if(!OUT_S.mode){ o.innerHTML = '<div class="welcome"><b>Pilih jenis report terlebih dahulu.</b>Gunakan pilihan Jenis Report di atas, lalu unggah file Excel Anda.</div>'; return; }
@@ -2164,9 +2210,7 @@ function renderOutbound(){
         ${tabs.map(t => `<div class="card"><div class="sec">${esc(t.name)}</div>${t.note?`<div class="sec-note">${esc(t.note)}</div>`:''}${outTableHtml(H, t.rows.map(rowFmt))}</div>`).join('')}
         <div class="card"><div class="sec">Rangkuman Semua Program</div>${outTableHtml(['PROGRAM','PERIODE',...OUT_MH.slice(0,6),'DEAL','CONNECTED RATE','CONTACTED RATE','DEAL RATE'], sm.map(r => ({k:r.a==='TOTAL'?'total':'', c:[`<b>${esc(r.a)}</b>`, esc(p), ...OUT_MK.map(k => outFI(r[k])), outFP(r.cr,2), outFP(r.tr,2), outFP(r.br_,2)]})))}</div>`;
 
-      const tabsHtml = `<div class="subtabs">
-        <button class="subtab ${OUT_S.page==='prod'?'on':''}" onclick="OUT_S.page='prod';renderOutbound()">📊 Production Report</button>
-        <button class="subtab ${OUT_S.page==='perf'?'on':''}" onclick="OUT_S.page='perf';renderOutbound()">🏆 Summary Performance Agent</button></div>`;
+      const tabsHtml = outTabsHtml();
       if(OUT_S.page === 'perf'){
         if(!subs[OUT_S.scope]) OUT_S.scope = 'Semua program';
         o.innerHTML = (unmappedA.length ? `<div class="msg-warn">Campaign belum terpetakan ke program (tidak dihitung): ${esc(unmappedA.join(', '))}</div>` : '') + tabsHtml + outPerfPage(subs, p, ex);
@@ -2258,6 +2302,121 @@ Object.entries(OUT_IN).forEach(([mode, id]) => {
     };
     rd.readAsArrayBuffer(f);
   };
+});
+
+/* ---- Daily Production Report (dataset per bulan, format DailyProductivityReport) ---- */
+const OUT_D = {m:{}, view:'all', metric:'ct'}; let OUT_DCH = [];
+const OUT_PG = [['prod','📊 Production Report'],['daily','📅 Daily Production Report'],['perf','🏆 Summary Performance Agent']];
+function outTabsHtml(){ return `<div class="subtabs">${OUT_PG.map(([k,t]) => `<button class="subtab ${OUT_S.page===k?'on':''}" onclick="outGo('${k}')">${t}</button>`).join('')}</div>`; }
+function outGo(k){ OUT_S.page = k; if(k === 'perf' && OUT_S.mode !== 'agent'){ OUT_S.mode = 'agent'; $("outMenu").value = 'agent'; outActivate(); outSyncUi(); } renderOutbound(); }
+function outTopToggle(daily){
+  const c = $("outD1").closest('.card'); if(c) c.style.display = daily ? 'none' : '';
+  const pb = $("outPeriodBox"); if(pb) pb.style.display = daily ? 'none' : '';
+}
+function renderOutbound(){
+  outTopToggle(OUT_S.page === 'daily');
+  if(OUT_S.page === 'daily'){ outDailyRender(); return; }
+  outRenderMain();
+  const o = $("outBody"); if(!o.querySelector('.subtabs')) o.insertAdjacentHTML('afterbegin', outTabsHtml());
+}
+const ODK = ['nw','ut','at','cn','ct','it','br'];
+function outDailyParse(rows){
+  const g = (r,c) => (rows[r]||[])[c], tx = v => String(v == null ? '' : v).replace(/\s+/g,' ').trim().toLowerCase();
+  let h = -1; for(let i = 0; i < Math.min(rows.length, 20); i++) if(tx(g(i,0)) === 'day date'){ h = i; break; }
+  if(h < 0) return null;
+  const find = (r, t, a = 0, b = 120) => { for(let c = a; c <= b; c++) if(tx(g(r,c)) === t) return c; return -1; };
+  const cAt = find(h,'call attempt'), cn0 = find(h,'connected'), ct0 = find(h,'contacted');
+  const cCn = find(h+1,'y',cn0,cn0+1), cCt = find(h+1,'y',ct0,ct0+1), cFu = find(h+1,'follow up'), cDl = find(h+1,'deal'), u0 = find(h+2,'data utilized');
+  const cUt = find(h+3,'total',u0,u0+4), cNw = find(h+3,'new',u0,u0+4);
+  if([cAt,cCn,cCt,cFu,cDl,cUt].some(x => x < 0)) return null;
+  const days = new Map(), camps = {}, mo = {}; let yr = null, total = null, camp = '-';
+  const add = (o, r) => ODK.forEach(k => o[k] = (o[k]||0) + r[k]);
+  for(let i = h+4; i < rows.length; i++){
+    const a = g(i,0); if(a == null || a === '') continue; const t = String(a).trim();
+    const m = /^[A-Za-z]+,?\s*(\d{1,2})-([A-Za-z]+)-(\d{4})/.exec(t), tt = /^(grand\s+)?total\s*(.*)$/i.exec(t);
+    if(m || tt){
+      const v = c => outNv(g(i,c)), r = {nw: cNw >= 0 ? v(cNw) : 0, ut:v(cUt), at:v(cAt), cn:v(cCn), ct:v(cCt), it:0, br:v(cDl)};
+      for(let c = cFu; c < cDl; c++) r.it += v(c);
+      if(tt){ if(tt[1]) total = r; else if(tt[2]) camps[camp] = r; continue; }
+      const d = +m[1], M = digMonthOf(m[2]); if(M){ mo[M] = (mo[M]||0) + 1; } yr = yr || +m[3];
+      let o = days.get(d); if(!o){ o = {d}; ODK.forEach(k => o[k] = 0); days.set(d, o); } add(o, r);
+    } else camp = t;
+  }
+  if(!days.size) return null;
+  const month = +Object.entries(mo).sort((x,y) => y[1]-x[1])[0]?.[0] || null;
+  const dl = [...days.values()].sort((x,y) => x.d - y.d);
+  if(!total){ total = {}; ODK.forEach(k => total[k] = dl.reduce((s,r) => s + r[k], 0)); }
+  return {days:dl, camps, total, month, year:yr};
+}
+const outDAgg = l => { const t = {codes:{}}; ODK.forEach(k => t[k] = l.reduce((s,r) => s + (r[k]||0), 0)); return outRates(t, true); };
+function outDailyDel(m){ delete OUT_D.m[m]; outDailyRender(); }
+function outDailyRender(){
+  OUT_DCH.forEach(c => c.destroy()); OUT_DCH = [];
+  const o = $("outBody"), D = OUT_D, ups = Object.keys(D.m).map(Number).sort((a,b) => a-b);
+  if(D.view !== 'all' && !D.m[D.view]) D.view = 'all';
+  const grid = MONTHS_ID.map((n, i) => { const m = i+1, x = D.m[m];
+    return x ? `<div class="dm on"><button class="dm-x" title="Hapus dataset" onclick="outDailyDel(${m})">✕</button><div class="dm-n">${n}</div><div class="dm-s">✓ ${x.days.length} hari data</div><div class="dm-f" title="${esc(x.name)}">${esc(x.name)}</div><label class="dm-b">Ganti<input type="file" accept=".xls,.xlsx" data-dm="${m}"></label></div>`
+      : `<label class="dm"><div class="dm-n">${n}</div><div class="dm-plus">＋</div><div class="dm-f">Unggah dataset</div><input type="file" accept=".xls,.xlsx" data-dm="${m}"></label>`; }).join('');
+  const head = outTabsHtml() + `<div class="card"><div class="sec">Upload Dataset Daily Production per Bulan</div><div class="dm-grid">${grid}</div></div>`;
+  if(!ups.length){ o.innerHTML = head + `<div class="welcome"><b>Belum ada dataset Daily Production Report.</b>Unggah file Daily Productivity Report di bulan yang tersedia (misalnya Agustus dan Oktober). Dashboard hanya menampilkan bulan yang sudah diunggah.</div>`; return; }
+  const one = D.view !== 'all', sel = one ? [D.view] : ups, T = outDAgg(sel.map(m => D.m[m].total));
+  const items = one ? D.m[D.view].days.map(r => ({label:String(r.d), ...outRates({...r, codes:{}}, true)})) : ups.map(m => ({label:MONTHS_ID[m-1], ...outDAgg([D.m[m].total])}));
+  const cm = {}; sel.forEach(m => Object.entries(D.m[m].camps).forEach(([n, r]) => { const c = cm[n] = cm[n] || {}; ODK.forEach(k => c[k] = (c[k]||0) + r[k]); }));
+  const camps = Object.entries(cm).map(([n, r]) => ({n, ...outRates({...r, codes:{}}, true)})).filter(r => r.ut || r.at || r.ct).sort((a,b) => b.ut - a.ut);
+  const pills = `<div class="dm-pills"><button class="${one?'':'on'}" onclick="OUT_D.view='all';outDailyRender()">Semua bulan terunggah</button>${ups.map(m => `<button class="${D.view===m?'on':''}" onclick="OUT_D.view=${m};outDailyRender()">${MONTHS_ID[m-1]}</button>`).join('')}</div>`;
+  const M = [['ut','Data Utilized','#4EA176','🗂️'],['at','Call Attempt','#0B5A34','📞'],['cn','Connected (Y)','#2E8B5C','🔗'],['ct','Contacted (Y)','#1F7A4D','💬'],['it','Follow Up','#E0A21B','🔄'],['br','Deal','#C62828','🏆']];
+  if(!M.some(x => x[0] === D.metric)) D.metric = 'ct';
+  const mv = M.find(x => x[0] === D.metric), sub = {ut:outFI(T.nw)+' data baru', at:'rasio '+outFR(T.ar)+' / data', cn:outFP(T.cr,2)+' dari utilized', ct:outFP(T.tr,2)+' dari utilized', it:'kode 501 + 502', br:outFP(T.br_,2)+' dari contacted'};
+  const kpis = `<div class="dk-grid">${M.map(x => `<div class="dk${D.metric===x[0]?' sel':''}" style="--c:${x[2]}" onclick="OUT_D.metric='${x[0]}';outDailyRender()" title="Klik untuk menampilkan tren ${x[1]}"><div class="dk-i">${x[3]}</div><div class="dk-l">${x[1]}</div><div class="dk-v">${outFI(T[x[0]])}</div><div class="dk-s">${sub[x[0]]}</div></div>`).join('')}</div>`;
+  const ttl = one ? `${MONTHS_ID[D.view-1]} · per tanggal` : 'per bulan', unit = one ? 'hari' : 'bulan';
+  const stg = [['Data Utilized',T.ut,0,'#A8C6B5',''],['Connected',T.cn,T.ut,'#4EA176','Utilized'],['Contacted',T.ct,T.cn,'#2E8B5C','Connected'],['Follow Up',T.it,T.ct,'#F2B83B','Contacted'],['Deal',T.br,T.ct,'#0B5A34','Contacted']];
+  const funnel = stg.map(x => `<div class="fn"><div class="fn-l">${x[0]}</div><div class="fn-t"><div class="fn-b" style="width:${Math.max(3, T.ut ? x[1]/T.ut*100 : 0)}%;background:${x[3]}"></div></div><div class="fn-v"><b>${outFI(x[1])}</b>${x[2] ? `<small>${outFP(x[1]/x[2],1)} dari ${x[4]}</small>` : '<small>titik awal</small>'}</div></div>`).join('');
+  const vals = items.map(r => r[D.metric] || 0), mxV = Math.max(...vals), mnV = Math.min(...vals), avgV = vals.reduce((p,q) => p+q, 0) / (vals.length || 1);
+  const at = i => items[vals.indexOf(i)]?.label || '-', lab = l => one ? l + ' ' + MONTHS_SHORT[D.view-1] : l;
+  const ins = [['🥇','Tertinggi', `${lab(at(mxV))} · <b>${outFI(mxV)}</b>`],['🔻','Terendah', `${lab(at(mnV))} · <b>${outFI(mnV)}</b>`],['📊',`Rata-rata per ${unit}`, `<b>${outFI(avgV)}</b>`],['🏷️','Campaign terbesar', camps[0] ? `${esc(camps[0].n)} · <b>${outFI(camps[0].ut)}</b> utilized` : '-']];
+  const insH = ins.map(x => `<div class="ins"><span>${x[0]}</span><div><small>${x[1]}</small><div>${x[2]}</div></div></div>`).join('');
+  const rowsT = items.map(r => ({k:'', c:[`<b>${esc(r.label)}</b>`, ...ODK.map(k => outFD(r[k])), outFP(r.cr,2), outFP(r.tr,2), outFP(r.br_,2)]}));
+  rowsT.push({k:'total', c:['<b>TOTAL (UNIK)</b>', ...ODK.map(k => outFD(T[k])), outFP(T.cr,2), outFP(T.tr,2), outFP(T.br_,2)]});
+  const rowsC = camps.map(r => ({k:'', c:[`<b>${esc(r.n)}</b>`, outFD(r.ut), outFD(r.at), outFD(r.cn), outFD(r.ct), outFD(r.it), outFD(r.br), outFP(r.tr,2), outFP(r.br_,2)]}));
+  const box = (t, id, h, extra) => `<div class="card"><div class="sec">${t}</div>${extra || ''}<div style="height:${h}px"><canvas id="${id}"></canvas></div></div>`;
+  o.innerHTML = head + pills + kpis + `
+    <div class="dk-two"><div class="card"><div class="sec">Alur Konversi (Funnel)</div><div class="fn-w">${funnel}</div></div>
+      <div class="card"><div class="sec">Sorotan · ${mv[1]}</div><div class="ins-w">${insH}</div></div></div>
+    ${box(`Tren ${mv[1]} ${ttl}`, 'odcT', 320, `<div class="dm-hint">Klik kartu angka di atas untuk mengganti metrik yang ditampilkan. Batang emas = nilai tertinggi, garis putus-putus = rata-rata.</div>`)}
+    <div class="dm-two">${box('Tingkat Keberhasilan (Rate) '+ttl,'odcR',300)}${box('Top 8 Campaign','odcC',300)}</div>
+    <div class="card"><div class="sec">Rincian ${ttl}</div>${outTableHtml([one?'TANGGAL':'BULAN','UTILIZED NEW','UTILIZED TOTAL','CALL ATTEMPT','CONNECTED (Y)','CONTACTED (Y)','FOLLOW UP','DEAL','CONNECTED RATE','CONTACTED RATE','DEAL RATE'], rowsT)}</div>
+    <div class="card"><div class="sec">Rincian per Campaign</div>${outTableHtml(['CAMPAIGN','UTILIZED','CALL ATTEMPT','CONNECTED (Y)','CONTACTED (Y)','FOLLOW UP','DEAL','CONTACTED RATE','DEAL RATE'], rowsC)}</div>`;
+  const lb = items.map(r => r.label), pc = x => isNaN(x) ? null : +(x*100).toFixed(2), F = "'Plus Jakarta Sans',sans-serif";
+  Chart.defaults.font.family = F;
+  const lblP = {id:'outLbl', afterDatasetsDraw(ch){ const m = ch.getDatasetMeta(0), c = ch.ctx; c.save(); c.font = '700 11px ' + F; c.fillStyle = '#0B5A34'; c.textAlign = 'center';
+    m.data.forEach((b, i) => { const v = ch.data.datasets[0].data[i]; if(v) c.fillText(outFI(v), b.x, b.y - 6); }); c.restore(); }};
+  const hi = vals.map(v => v === mxV && mxV > 0 ? '#F2B83B' : mv[2]);
+  OUT_DCH.push(new Chart($("odcT"), {type:'bar', plugins:[lblP], data:{labels:lb, datasets:[{label:mv[1], data:vals, backgroundColor:hi, borderRadius:8, maxBarThickness:48},
+    {type:'line', label:'Rata-rata', data:vals.map(() => +avgV.toFixed(1)), borderColor:'#7A8B82', borderDash:[6,5], borderWidth:1.5, pointRadius:0, fill:false}]},
+    options:{maintainAspectRatio:false, layout:{padding:{top:22}}, interaction:{mode:'index', intersect:false}, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}, title:{display:true, text:one ? 'Tanggal' : 'Bulan'}}, y:{beginAtZero:true, grace:'8%', grid:{color:'#E6EFE9'}}}}}));
+  const ln = (label, data, color) => ({label, data, borderColor:color, backgroundColor:color + '22', fill:true, tension:.35, pointRadius:one ? 3 : 5, pointHoverRadius:6, borderWidth:3});
+  OUT_DCH.push(new Chart($("odcR"), {type:'line', data:{labels:lb, datasets:[ln('Connected Rate', items.map(r => pc(r.cr)), '#4EA176'), ln('Contacted Rate', items.map(r => pc(r.tr)), '#0B5A34'), ln('Deal Rate', items.map(r => pc(r.br_)), '#E0A21B')]},
+    options:{maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{legend:{position:'top', align:'end', labels:{usePointStyle:true, boxWidth:8}}, tooltip:{callbacks:{label:c => `${c.dataset.label}: ${c.parsed.y == null ? '-' : c.parsed.y.toFixed(2).replace('.', ',') + '%'}`}}},
+      scales:{x:{grid:{display:false}}, y:{beginAtZero:true, grid:{color:'#E6EFE9'}, ticks:{callback:v => v + '%'}}}}}));
+  const tc = camps.slice(0, 8);
+  OUT_DCH.push(new Chart($("odcC"), {type:'bar', data:{labels:tc.map(r => r.n.length > 26 ? r.n.slice(0, 25) + '…' : r.n), datasets:[{label:'Data Utilized', data:tc.map(r => r.ut), backgroundColor:'#A8C6B5', borderRadius:6}, {label:'Contacted (Y)', data:tc.map(r => r.ct), backgroundColor:'#0B5A34', borderRadius:6}]},
+    options:{indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{position:'top', align:'end', labels:{usePointStyle:true, boxWidth:8}}}, scales:{x:{beginAtZero:true, grid:{color:'#E6EFE9'}}, y:{grid:{display:false}}}}}));
+}
+$("outBody").addEventListener('change', e => {
+  const i = e.target; if(!(i.matches && i.matches('input[data-dm]')) || !i.files[0]) return;
+  const f = i.files[0], slot = +i.dataset.dm, rd = new FileReader();
+  rd.onload = ev => {
+    try{
+      const wb = XLSX.read(ev.target.result, {type:'array'}); let R = null;
+      for(const n of wb.SheetNames){ const ws = wb.Sheets[n], rg = XLSX.utils.decode_range(ws['!ref']); rg.s.r = 0; rg.s.c = 0; ws['!ref'] = XLSX.utils.encode_range(rg);
+        R = outDailyParse(XLSX.utils.sheet_to_json(ws, {header:1, defval:null})); if(R) break; }
+      if(!R) throw new Error('format Daily Productivity Report tidak dikenali (kolom Day Date, Call Attempt, Connected, Contacted, Follow Up, Deal tidak ditemukan).');
+      const m = R.month || slot;
+      if(m !== slot) alert(`Dataset ini berisi data ${MONTHS_ID[m-1]}${R.year ? ' ' + R.year : ''}, jadi disimpan di kartu ${MONTHS_ID[m-1]}.`);
+      OUT_D.m[m] = {name:f.name, days:R.days, camps:R.camps, total:R.total}; OUT_D.view = m; outDailyRender();
+    }catch(err){ alert(f.name + ': ' + err.message); }
+  };
+  rd.readAsArrayBuffer(f);
 });
 $("outD1").onchange = $("outD2").onchange = renderOutbound;
 outSyncUi(); renderOutbound();
