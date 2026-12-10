@@ -1997,12 +1997,18 @@ function parseOutAgent(rows){
   if(camp) flush(camp);
   return out;
 }
+// format baru Campaign: header punya kolom "Follow Up" dan "Deal"
+const OUT_CP_NEW = {a:'A',db:'B',ut:'F',at:'O',cn:'Q',ct:'T',br:'AL'};   // Follow Up = kode 501+502
 function parseOutCamp(rows){
+  const h = rows.slice(0,10).findIndex(r => r && outNorm(r[0]) === 'campaign');
+  const sub = h >= 0 ? (rows[h+1]||[]).map(v => outNorm(v == null ? '' : v)) : [];
+  const nf = sub[outL('AJ')] === 'follow up' && sub[outL('AL')] === 'deal';
+  const C = nf ? OUT_CP_NEW : OUT_CP;
   const cc = outCodeCols(rows), out = [];
-  for(let i=10; i<rows.length; i++){
+  for(let i = nf ? h+5 : 10; i<rows.length; i++){
     const r = rows[i]||[]; let n = r[0]; if(n == null || n === '') continue; n = String(n).trim();
-    if(n.toLowerCase().startsWith('total') || isNaN(parseFloat(r[outL(OUT_CP.db)]))) continue;
-    out.push(outRec(r, OUT_CP, cc, n, n));
+    if(n.toLowerCase().startsWith('total') || isNaN(parseFloat(r[outL(C.db)]))) continue;
+    out.push(outRec(r, C, cc, n, n));
   }
   return out;
 }
