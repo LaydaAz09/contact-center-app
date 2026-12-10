@@ -811,7 +811,8 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
         <div class="ctrl-box">
           <div class="ctrl-row">
             <div class="field"><label for="topSheet">Sheet Data</label><select id="topSheet" disabled><option>-</option></select></div>
-            <div class="field"><label for="topMonth">Periode</label><select id="topMonth" disabled><option>-</option></select></div>
+            <div class="field"><label for="topFrom">Dari bulan</label><select id="topFrom" disabled><option>-</option></select></div>
+            <div class="field"><label for="topTo">Sampai bulan</label><select id="topTo" disabled><option>-</option></select></div>
           </div>
         </div>
       </div>
@@ -1953,16 +1954,17 @@ $("digRekap").onchange = digHandle;
 let topCharts = [];
 const topKill = () => { topCharts.forEach(c => c.destroy()); topCharts = []; };
 let INB_SUB = "dash";
+const INB_HERO_DEFAULT = $("inbHeroSub").textContent;
 function inbSub(k){
   INB_SUB = k; const t = k === "top";
   $("inbMain").hidden = t; $("topUpCard").hidden = !t; $("topContent").hidden = !t;
   document.querySelectorAll("#inbSubs .subtab").forEach(b => b.classList.toggle("on", b.dataset.k === k));
-  if(t) renderTop10(); else { topKill(); if(INB_DATA) renderInbound(); }
+  if(t) renderTop10(); else { topKill(); if(INB_DATA) renderInbound(); else { $("inbHeroSub").textContent = INB_HERO_DEFAULT; $("inbPeriodBox").hidden = true; } }
 }
-const TOP_ST = {fname:"", wb:null, sheets:[], sheet:"", data:null, sel:"total"};
+const TOP_ST = {fname:"", wb:null, sheets:[], sheet:"", data:null, from:0, to:0};
 const TOP_MAP = {jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
 const TOP_COL = ["#0B5A34","#F2B83B","#2D9CF0","#D93025","#8E5BD6","#17A589","#E67E22","#5D6D7E","#C2185B","#8D6E63"];
-function topPick(v){ TOP_ST.sel = v === "total" ? "total" : +v; $("topMonth").value = String(v); renderTop10(); }
+function topPick(v){ TOP_ST.from = TOP_ST.to = +v; $("topFrom").value = $("topTo").value = String(v); renderTop10(); }
 const topTxt = s => String(s == null ? "" : s).replace(/[\s\u00a0]+/g, " ").trim();
 const topKey = s => topTxt(s).toLowerCase();
 const topMonthOf = s => { const k = topTxt(s).toLowerCase(); return /^[a-z]{3,9}$/.test(k) && k !== "deskripsi" ? TOP_MAP[k.slice(0,3)] : undefined; };
@@ -2009,30 +2011,43 @@ function topParse(ws, sheetName){
   if(!months.length) throw new Error(`Sheet "${sheetName}" belum berisi angka per bulan.`);
   return {items, block, note, upd: dm ? dm[1] : "", months};
 }
-function topRank(D, sel){
-  if(sel === "total") return D.items.map(i => ({name: i.name, v: i.total, i})).sort((a,b) => b.v - a.v);
-  if(D.block && D.block.month === sel && D.block.items.length)
-    return D.block.items.map(b => ({name: b.name, v: b.v, i: D.items.find(i => topKey(i.name) === topKey(b.name)) || null})).sort((a,b) => b.v - a.v).slice(0,10);
-  return D.items.map(i => ({name: i.name, v: i.m[sel] || 0, i})).filter(x => x.v > 0).sort((a,b) => b.v - a.v).slice(0,10);
+function topRank(D, a, b){
+  if(a === b && D.block && D.block.month === a && D.block.items.length)
+    return D.block.items.map(x => ({name: x.name, v: x.v})).sort((p, q) => q.v - p.v).slice(0,10);
+  const ms = D.months.filter(m => m >= a && m <= b);
+  return D.items.map(i => ({name: i.name, v: ms.reduce((t, m) => t + (i.m[m] || 0), 0)})).filter(x => x.v > 0).sort((p, q) => q.v - p.v).slice(0,10);
 }
 const topMonthSum = (D, m) => (D.block && D.block.month === m && D.block.items.length) ? D.block.items.reduce((s,b) => s + b.v, 0) : D.items.reduce((s,i) => s + (i.m[m] || 0), 0);
 const topPartial = (D, m) => !!(D.block && D.block.month === m && m === D.months[D.months.length-1] && D.upd);
 
 function topFillSel(){
-  const D = TOP_ST.data, last = D.months[D.months.length-1];
+  const D = TOP_ST.data;
   $("topSheet").innerHTML = TOP_ST.sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
   $("topSheet").value = TOP_ST.sheet; $("topSheet").disabled = TOP_ST.sheets.length < 2;
-  $("topMonth").innerHTML = `<option value="total">Total (${MONTHS_SHORT[D.months[0]]}${D.months.length > 1 ? " – " + MONTHS_SHORT[last] : ""})</option>` +
-    D.months.map(m => `<option value="${m}">${MONTHS_ID[m]}${topPartial(D,m) ? " (s/d " + D.upd + ")" : ""}</option>`).join("");
-  $("topMonth").value = TOP_ST.sel === "total" ? "total" : String(TOP_ST.sel); $("topMonth").disabled = false;
+  const opts = D.months.map(m => `<option value="${m}">${MONTHS_ID[m]}${topPartial(D,m) ? " (s/d " + D.upd + ")" : ""}</option>`).join("");
+  $("topFrom").innerHTML = opts; $("topTo").innerHTML = opts;
+  $("topFrom").value = String(TOP_ST.from); $("topTo").value = String(TOP_ST.to);
+  $("topFrom").disabled = $("topTo").disabled = false;
+}
+function topHero(){
+  const D = TOP_ST.data;
+  if(!D){ $("inbHeroSub").textContent = INB_HERO_DEFAULT; $("inbPeriodBox").hidden = true; return; }
+  const a = TOP_ST.from, b = TOP_ST.to, last = D.months[D.months.length-1];
+  const um = D.upd ? /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(D.upd) : null;
+  const yr = um ? +um[3] : new Date().getFullYear();
+  const end = (b === last && um) ? `${+um[1]} ${MONTHS_ID[+um[2]-1]} ${yr}` : `${new Date(yr, b + 1, 0).getDate()} ${MONTHS_ID[b]} ${yr}`;
+  const per = `1 ${MONTHS_ID[a]} – ${end}`;
+  $("inbHeroSub").textContent = "Top 10 Pengaduan | " + per;
+  $("inbPeriodBox").hidden = false;
+  $("inbPeriodBox").innerHTML = `${ico("cal", 24)}<div><small>Periode Top 10</small><b>${esc(per)}</b></div>`;
 }
 const topLbl = {id:"topLbl", afterDatasetsDraw(ch){
   const x = ch.ctx; x.save(); x.font = "700 11px Inter,system-ui,sans-serif"; x.fillStyle = "#26382d"; x.textAlign = "center";
   ch.getDatasetMeta(0).data.forEach((bar, i) => { const v = ch.data.datasets[0].data[i]; if(v) x.fillText(inbInt(v), bar.x, bar.y - 5); }); x.restore(); }};
 function topBarChart(id, D, vals, base, hi, dark){
-  const last = D.months[D.months.length-1], sel = TOP_ST.sel;
+  const a = TOP_ST.from, b = TOP_ST.to;
   const colors = D.months.map(m => {
-    const partial = topPartial(D, m), on = sel === "total" || sel === m;
+    const partial = topPartial(D, m), on = m >= a && m <= b;
     return on ? (partial ? hi : dark) : base;
   });
   topCharts.push(new Chart($(id), {type:"bar", plugins:[topLbl],
@@ -2047,35 +2062,37 @@ function renderTop10(){
   topKill();
   const D = TOP_ST.data, out = $("topContent");
   if(!D){
+    topHero();
     out.innerHTML = '<div class="welcome"><b>Belum ada data Top 10 Pengaduan.</b>Unggah file <b>Data_Report_Inbound_...xlsx</b> di atas &mdash; sheet <b>Data 10 Top Informasi</b> dibaca otomatis.</div>';
     return;
   }
   $("topFname").textContent = TOP_ST.fname;
-  const sel = TOP_ST.sel, last = D.months[D.months.length-1];
-  const list = topRank(D, sel), sum = list.reduce((s,x) => s + x.v, 0), vmax = list[0] ? list[0].v : 1;
-  const per = sel === "total" ? `Total ${MONTHS_SHORT[D.months[0]]}${D.months.length > 1 ? " – " + MONTHS_SHORT[last] : ""}` : MONTHS_ID[sel];
+  topHero();
+  const a = TOP_ST.from, b = TOP_ST.to, single = a === b, last = D.months[D.months.length-1];
+  const list = topRank(D, a, b), sum = list.reduce((s,x) => s + x.v, 0), vmax = list[0] ? list[0].v : 1;
+  const per = single ? MONTHS_ID[a] : `${MONTHS_ID[a]} – ${MONTHS_ID[b]}`;
   const pctOf = v => sum ? v / sum * 100 : 0;
   const msum = D.months.map(m => topMonthSum(D, m));
 
   const kpiCard = (ic, l, v, sub, vs) => `<div class="kpi"><div class="kic">${ic}</div><div><div class="kl">${l}</div><div class="kv"${vs ? ` style="font-size:${vs}px"` : ""}>${v}</div><div class="ks">${sub || ""}</div></div></div>`;
   let k3;
-  if(sel === "total") k3 = kpiCard("📊", "Rata-rata per Bulan", inbInt(sum / D.months.length), "dari Top 10");
+  if(!single){ const n = D.months.filter(m => m >= a && m <= b).length; k3 = kpiCard("📊", "Rata-rata per Bulan", inbInt(sum / n), `${n} bulan · dari Top 10`); }
   else {
-    const pos = D.months.indexOf(sel), prev = pos > 0 ? msum[pos-1] : null, cur = msum[pos];
-    k3 = prev ? kpiCard(cur >= prev ? "📈" : "📉", "vs Bulan Lalu", `${cur >= prev ? "+" : "−"}${topPct(Math.abs(cur - prev) / prev * 100)}`, `${MONTHS_SHORT[D.months[pos-1]]}: ${inbInt(prev)}${topPartial(D, sel) ? " · data parsial" : ""}`)
+    const pos = D.months.indexOf(a), prev = pos > 0 ? msum[pos-1] : null, cur = msum[pos];
+    k3 = prev ? kpiCard(cur >= prev ? "📈" : "📉", "vs Bulan Lalu", `${cur >= prev ? "+" : "−"}${topPct(Math.abs(cur - prev) / prev * 100)}`, `${MONTHS_SHORT[D.months[pos-1]]}: ${inbInt(prev)}${topPartial(D, a) ? " · data parsial" : ""}`)
                 : kpiCard("📈", "vs Bulan Lalu", "-", "Bulan pertama data");
   }
-  const showPartial = D.upd && D.block && D.block.month === last && (sel === "total" || sel === last);
+  const showPartial = D.upd && D.block && D.block.month === last && b === last;
   const partialNote = showPartial ? `<div class="t10note">⚠ Data ${MONTHS_ID[last]} masih berjalan (${esc(D.note || "update s/d " + D.upd)}), angkanya bisa bertambah.</div>` : "";
-  const offNote = sel !== "total" && !(D.block && D.block.month === sel) ? `<div class="t10foot">Peringkat bulan ini dihitung di antara 10 besar total tahunan.</div>` : "";
+  const offNote = !(single && D.block && D.block.month === a && D.block.items.length) ? `<div class="t10foot">Peringkat dihitung di antara 10 kategori pada sheet, bukan seluruh kategori pengaduan.</div>` : "";
 
   const rowsHtml = list.map((x, i) => `<div class="t10r"><div class="t10n">${i+1}</div><div><div class="t10t">${esc(x.name)}</div><div class="t10b"><div class="t10bar ${i === 0 ? "first" : ""}" style="width:${Math.max(x.v / vmax * 70, .8)}%"></div><span class="t10v">${inbInt(x.v)}</span><span class="t10p">${topPct(pctOf(x.v))}</span></div></div></div>`).join("");
 
   const byTot = [...D.items].sort((a,b) => b.total - a.total);
-  const mHead = D.months.map(m => `<th class="r ${sel === m ? "t10sel" : ""}">${MONTHS_SHORT[m]}</th>`).join("");
+  const mHead = D.months.map(m => `<th class="r ${m >= a && m <= b ? "t10sel" : ""}">${MONTHS_SHORT[m]}</th>`).join("");
   const tbl = byTot.map((it, i) => {
     const rmax = Math.max(1, ...D.months.map(m => it.m[m] || 0));
-    const cells = D.months.map(m => { const v = it.m[m]; return `<td class="r" style="${v ? `background:rgba(23,132,76,${(.04 + .5 * v / rmax).toFixed(2)})` : ""}${sel === m ? ";font-weight:800" : ""}">${v == null ? "-" : inbInt(v)}</td>`; }).join("");
+    const cells = D.months.map(m => { const v = it.m[m]; return `<td class="r" style="${v ? `background:rgba(23,132,76,${(.04 + .5 * v / rmax).toFixed(2)})` : ""}${m >= a && m <= b ? ";font-weight:800" : ""}">${v == null ? "-" : inbInt(v)}</td>`; }).join("");
     return `<tr><td>${i+1}</td><td class="l t10d">${esc(it.name)}</td>${cells}<td class="r"><b>${inbInt(it.total)}</b></td></tr>`;
   }).join("");
   const totRow = `<tr class="total"><td></td><td class="l">Total Top 10</td>${msum.map(v => `<td class="r">${inbInt(v)}</td>`).join("")}<td class="r">${inbInt(byTot.reduce((s,i) => s + i.total, 0))}</td></tr>`;
@@ -2111,7 +2128,7 @@ function renderTop10(){
 }
 function topLoadSheet(name){
   const ws = TOP_ST.wb.Sheets[name];
-  TOP_ST.data = topParse(ws, name); TOP_ST.sheet = name; TOP_ST.sel = "total";
+  TOP_ST.data = topParse(ws, name); TOP_ST.sheet = name; TOP_ST.from = TOP_ST.data.months[0]; TOP_ST.to = TOP_ST.data.months[TOP_ST.data.months.length-1];
   topFillSel();
 }
 $("topFile").onchange = async e => {
@@ -2126,7 +2143,8 @@ $("topFile").onchange = async e => {
   renderTop10();
 };
 $("topSheet").onchange = e => { try{ topLoadSheet(e.target.value); }catch(err){ alert(err.message); } renderTop10(); };
-$("topMonth").onchange = e => { TOP_ST.sel = e.target.value === "total" ? "total" : +e.target.value; renderTop10(); };
+$("topFrom").onchange = e => { TOP_ST.from = +e.target.value; if(TOP_ST.to < TOP_ST.from){ TOP_ST.to = TOP_ST.from; $("topTo").value = String(TOP_ST.to); } renderTop10(); };
+$("topTo").onchange = e => { TOP_ST.to = +e.target.value; if(TOP_ST.from > TOP_ST.to){ TOP_ST.from = TOP_ST.to; $("topFrom").value = String(TOP_ST.from); } renderTop10(); };
 
 /* ============================================================================
    MODULE 3: OUTBOUND / PRODUCTION REPORT
