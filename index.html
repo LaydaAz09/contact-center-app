@@ -1914,6 +1914,8 @@ const OUT_GROUPS = [
   ["X-Sell by Outbound","X-Sell Bale's to E-DEPOSITO",["CROSS SELLING_EDEPOSITO"]]
 ];
 const OUT_CATS = [["Tidak Tersambung",101,109,"#A8C6B5"],["Tidak Terkontak",201,209,"#7EB597"],["No Interest",301,309,"#4EA176"],["Not Qualified",401,409,"#2E8B5C"],["Follow Up",501,509,"#F2B83B"],["Deal",601,609,"#0B5A34"]];
+// format "Converted / Completed": Interested (6xx) = Follow Up, Converted (7xx) = Deal
+const OUT_CATS_NEW = [["Tidak Tersambung",101,109,"#A8C6B5"],["Tidak Terkontak",201,209,"#7EB597"],["Thinking",301,309,"#66AB86"],["No Interest",401,409,"#4EA176"],["Not Qualified",501,509,"#2E8B5C"],["Follow Up",601,609,"#F2B83B"],["Deal",701,709,"#0B5A34"]];
 const OUT_CN = {};   // nama kode belum diketahui di format baru: grafik memakai nama kategori
 const OUT_MK = ['db','ut','cn','at','ct','it','br'], OUT_MH = ['DATA BASE','UTILIZED','CONNECTED','ATTEMPTED','CONTACTED','FOLLOW UP','DEAL'];
 const OUT_S = {mode:'agent', data:{agent:null, campaign:null}, buf:null, rows:null, page:'prod', ex:true, scope:'Semua program', minUt:100, w:[25,35,40], ch:null};
@@ -1937,12 +1939,12 @@ function outPeriode(){
   if(x.y === y.y) return `${x.d} ${M(x.m)} – ${y.d} ${M(y.m)} ${y.y}`;
   return `${x.d} ${M(x.m)} ${x.y} – ${y.d} ${M(y.m)} ${y.y}`;
 }
-function outCodeCols(rows){
+function outCodeCols(rows, cats = OUT_CATS){
   const f = {};
   for(let r=0; r<8; r++) (rows[r]||[]).forEach((v,j) => {
     if(v == null) return; const s = String(v).trim();
     if(!/^\d{3}(\.0+)?$/.test(s)) return; const c = parseInt(s);
-    if(OUT_CN[c] || OUT_CATS.some(k => c >= k[1] && c <= k[2])) if(!(c in f)) f[c] = j;
+    if(OUT_CN[c] || cats.some(k => c >= k[1] && c <= k[2])) if(!(c in f)) f[c] = j;
   });
   return f;
 }
@@ -1954,7 +1956,31 @@ function outRec(row, C, cc, camp, agent){
   if(!C.br) o.br = OUT_DL.reduce((s,c) => s + (o.codes[c]||0), 0);
   return o;
 }
+function parseOutAgentNew(rows, h){
+  const tx = v => outNorm(v == null ? '' : v), head = rows[h], find = t => head.findIndex(v => tx(v) === t);
+  const db = find('data campaign'), at = find('call attempt'), cn = find('connected'), ct = find('contacted');
+  let ut = -1; for(let r=h+1; r<=h+3 && ut<0; r++) ut = (rows[r]||[]).findIndex((v,j) => j > db && j < db+8 && tx(v) === 'total');
+  if([db,ut,at,cn,ct].some(x => x < 0)) throw new Error('Kolom Data Campaign, Total, Call Attempt, Connected, atau Contacted tidak ditemukan.');
+  const cc = outCodeCols(rows, OUT_CATS_NEW), sum = (o,a) => { let n = 0; for(const c in o.codes) if(c > a && c < a+100) n += o.codes[c]; return n; };
+  const rec = (r, camp, agent) => {
+    const o = {c:camp, c2:camp, a:agent, codes:{}, nf:true, db:outNv(r[db]), ut:outNv(r[ut]), at:outNv(r[at]), cn:outNv(r[cn]), ct:outNv(r[ct])};
+    for(const c in cc) o.codes[c] = outNv(r[cc[c]]);
+    o.it = sum(o,600); o.br = sum(o,700); return o;
+  };
+  const out = [], stack = [];   // susunan baris: Campaign > SPV > TL > Agent
+  for(let i=h+1; i<rows.length; i++){
+    const r = rows[i]||[], n = String(r[0] == null ? '' : r[0]).trim(); if(!n) continue;
+    if(/^grand\s+total$/i.test(n)) break;
+    const num = !isNaN(parseFloat(r[db]));
+    if(/^total /i.test(n)){ stack.pop(); continue; }
+    if(!num){ stack.push(n); continue; }
+    if(stack.length) out.push(rec(r, stack[0], n));
+  }
+  return out;
+}
 function parseOutAgent(rows){
+  const h = rows.slice(0,15).findIndex(r => (r||[]).some(v => outNorm(v) === 'data campaign'));
+  if(h >= 0 && rows.slice(h,h+3).some(r => (r||[]).some(v => outNorm(v) === 'converted / completed'))) return parseOutAgentNew(rows, h);
   const cc = outCodeCols(rows), out = [], dbc = outL(OUT_AG.db); let camp = null, ph = false, buf = [];
   const flush = (tn, T) => { buf.forEach(x => { x.c2 = tn; x.tot = T; if(!x.c) x.c = tn; out.push(x); }); buf = []; };
   for(let i=6; i<rows.length; i++){
@@ -1997,9 +2023,10 @@ function outTableHtml(h, rows){
 }
 function outChartsHtml(sub){
   const t = outSum(sub).codes;
-  const cats = OUT_CATS.map(k => { let n = 0; for(let c=k[1]; c<=k[2]; c++) n += t[c]||0; return [k[0], n, k[3]]; });
+  const CATS = sub.some(r => r.nf) ? OUT_CATS_NEW : OUT_CATS;
+  const cats = CATS.map(k => { let n = 0; for(let c=k[1]; c<=k[2]; c++) n += t[c]||0; return [k[0], n, k[3]]; });
   const tot = cats.reduce((s,c) => s + c[1], 0) || 1;
-  const codes = []; OUT_CATS.forEach(k => { for(let c=k[1]; c<=k[2]; c++) if(t[c]>0) codes.push([c+' · '+(OUT_CN[c]||k[0]), t[c], k[3]]); });
+  const codes = []; CATS.forEach(k => { for(let c=k[1]; c<=k[2]; c++) if(t[c]>0) codes.push([c+' · '+(OUT_CN[c]||k[0]), t[c], k[3]]); });
   codes.sort((a,b) => b[1] - a[1]);
   const bars = (a, pc) => {
     const mx = Math.max(...a.map(x => x[1]), 1);
