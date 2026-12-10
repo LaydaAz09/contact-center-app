@@ -835,7 +835,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
           <div class="ctrl-row" style="margin-top:.25rem">
             <div class="field">
               <label for="outMenu">Jenis Report</label>
-              <select id="outMenu">
+              <select id="outMenu" style="min-width:min(18rem,100%)">
                 <option value="agent">Agent Production Report</option>
                 <option value="campaign">Campaign Production Report</option>
               </select>
@@ -2134,7 +2134,8 @@ function outPerfInit(subs, p){
 
 function outRenderMain(){
   const o = $("outBody"), p = outPeriode() || '-';
-  if(p !== '-'){ $("outPeriodBox").hidden = false; $("outPeriodBox").innerHTML = `${ico("cal",24)}<div><small>Periode Laporan</small><b>${esc(p)}</b></div>`; }
+  $("outPeriodBox").hidden = p === '-';
+  if(p !== '-'){ $("outPeriodBox").innerHTML = `${ico("cal",24)}<div><small>Periode Laporan</small><b>${esc(p)}</b></div>`; }
   if(!OUT_S.mode){ o.innerHTML = '<div class="welcome"><b>Pilih jenis report terlebih dahulu.</b>Gunakan pilihan Jenis Report di atas, lalu unggah file Excel Anda.</div>'; return; }
   if(!OUT_S.rows){ o.innerHTML = `<div class="welcome"><b>Belum ada file ${OUT_S.mode === 'agent' ? 'Agent Production Report' : 'Campaign Production Report'} yang diunggah.</b>Unggah di kotak ${OUT_S.mode === 'agent' ? 'pertama' : 'kedua'} di atas, atau ganti Jenis Report.</div>`; return; }
 
@@ -2257,7 +2258,10 @@ $("outD1").value = `${outTd.getFullYear()}-${outPad(outTd.getMonth()+1)}-01`;
 $("outD2").value = `${outTd.getFullYear()}-${outPad(outTd.getMonth()+1)}-${outPad(outTd.getDate())}`;
 const OUT_IN = {agent:"outFileAgent", campaign:"outFileCamp"};
 const OUT_NM = {agent:"Agent Production Report", campaign:"Campaign Production Report"};
+// tanggal disimpan terpisah untuk Agent dan Campaign
+const OUT_DT = {agent:[$("outD1").value, $("outD2").value], campaign:[$("outD1").value, $("outD2").value]};
 function outActivate(){
+  [$("outD1").value, $("outD2").value] = OUT_DT[OUT_S.mode];
   const d = OUT_S.data[OUT_S.mode];
   OUT_S.rows = d ? d.rows : null; OUT_S.buf = d ? d.buf : null;
 }
@@ -2405,7 +2409,10 @@ $("outBody").addEventListener('change', e => {
   };
   rd.readAsArrayBuffer(f);
 });
-$("outD1").onchange = $("outD2").onchange = renderOutbound;
+$("outD1").onchange = $("outD2").onchange = () => {
+  OUT_DT[OUT_S.mode] = [$("outD1").value, $("outD2").value];
+  renderOutbound();
+};
 outSyncUi(); renderOutbound();
 
 /* ============================================================================
