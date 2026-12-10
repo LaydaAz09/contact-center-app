@@ -1980,19 +1980,6 @@ function parseOutCamp(rows){
   }
   return out;
 }
-function outProgTotal(all, kept){
-  const ks = new Set(kept), gr = new Map(), parts = [];
-  all.forEach(r => { if(!r.tot){ if(ks.has(r)) parts.push(r); return; } if(!gr.has(r.tot)) gr.set(r.tot, []); gr.get(r.tot).push(r); });
-  gr.forEach((rs, t) => {
-    const ex = rs.filter(r => !ks.has(r));
-    if(!ex.length){ parts.push(t); return; }
-    const x = outSum(ex), o = {codes:{}};
-    for(const k of OUT_MK) o[k] = Math.max(0, t[k] - x[k]);
-    for(const c in t.codes) o.codes[c] = Math.max(0, t.codes[c] - (x.codes[c]||0));
-    parts.push(o);
-  });
-  return outSum(parts);
-}
 function outSum(rs){
   const t = {codes:{}};
   for(const k of OUT_MK) t[k] = rs.reduce((s,r) => s + r[k], 0);
@@ -2182,7 +2169,7 @@ function outRenderMain(){
         if(!sub.length) continue;
         const ag = []; sub.forEach(r => { let g = ag.find(x => x.a === r.a); if(!g) ag.push(g = {a:r.a, rs:[]}); g.rs.push(r); });
         const rows = ag.map(g => outRates({a:g.a, ...outSum(g.rs)}));
-        rows.push(outRates({a:'TOTAL', ...outProgTotal(all, sub)}));
+        rows.push(outRates({a:'TOTAL', ...outSum(sub)}));
         tabs.push({name, rows, note, sub});
       }
       const known = new Set(Object.values(OUT_PROGRAMS).flatMap(c => c.c.map(outNorm)));
@@ -2329,7 +2316,7 @@ function outDailyParse(rows){
   const cCn = find(h+1,'y',cn0,cn0+1), cCt = find(h+1,'y',ct0,ct0+1), cFu = find(h+1,'follow up'), cDl = find(h+1,'deal'), u0 = find(h+2,'data utilized');
   const cUt = find(h+3,'total',u0,u0+4), cNw = find(h+3,'new',u0,u0+4);
   if([cAt,cCn,cCt,cFu,cDl,cUt].some(x => x < 0)) return null;
-  const days = new Map(), camps = {}, mo = {}; let yr = null, total = null, camp = '-';
+  const days = new Map(), camps = {}, mo = {}; let yr = null, total, camp = '-';
   const add = (o, r) => ODK.forEach(k => o[k] = (o[k]||0) + r[k]);
   for(let i = h+4; i < rows.length; i++){
     const a = g(i,0); if(a == null || a === '') continue; const t = String(a).trim();
@@ -2337,7 +2324,7 @@ function outDailyParse(rows){
     if(m || tt){
       const v = c => outNv(g(i,c)), r = {nw: cNw >= 0 ? v(cNw) : 0, ut:v(cUt), at:v(cAt), cn:v(cCn), ct:v(cCt), it:0, br:v(cDl)};
       for(let c = cFu; c < cDl; c++) r.it += v(c);
-      if(tt){ if(tt[1]) total = r; else if(tt[2]) camps[camp] = r; continue; }
+      if(tt){ if(!tt[1] && tt[2]) camps[camp] = r; continue; }
       const d = +m[1], M = digMonthOf(m[2]); if(M){ mo[M] = (mo[M]||0) + 1; } yr = yr || +m[3];
       let o = days.get(d); if(!o){ o = {d}; ODK.forEach(k => o[k] = 0); days.set(d, o); } add(o, r);
     } else camp = t;
@@ -2345,7 +2332,7 @@ function outDailyParse(rows){
   if(!days.size) return null;
   const month = +Object.entries(mo).sort((x,y) => y[1]-x[1])[0]?.[0] || null;
   const dl = [...days.values()].sort((x,y) => x.d - y.d);
-  if(!total){ total = {}; ODK.forEach(k => total[k] = dl.reduce((s,r) => s + r[k], 0)); }
+  total = {}; ODK.forEach(k => total[k] = dl.reduce((s,r) => s + r[k], 0));   // total = jumlah baris harian
   return {days:dl, camps, total, month, year:yr};
 }
 const outDAgg = l => { const t = {codes:{}}; ODK.forEach(k => t[k] = l.reduce((s,r) => s + (r[k]||0), 0)); return outRates(t, true); };
@@ -2376,7 +2363,7 @@ function outDailyRender(){
   const ins = [['🥇','Tertinggi', `${lab(at(mxV))} · <b>${outFI(mxV)}</b>`],['🔻','Terendah', `${lab(at(mnV))} · <b>${outFI(mnV)}</b>`],['📊',`Rata-rata per ${unit}`, `<b>${outFI(avgV)}</b>`],['🏷️','Campaign terbesar', camps[0] ? `${esc(camps[0].n)} · <b>${outFI(camps[0].ut)}</b> utilized` : '-']];
   const insH = ins.map(x => `<div class="ins"><span>${x[0]}</span><div><small>${x[1]}</small><div>${x[2]}</div></div></div>`).join('');
   const rowsT = items.map(r => ({k:'', c:[`<b>${esc(r.label)}</b>`, ...ODK.map(k => outFD(r[k])), outFP(r.cr,2), outFP(r.tr,2), outFP(r.br_,2)]}));
-  rowsT.push({k:'total', c:['<b>TOTAL (UNIK)</b>', ...ODK.map(k => outFD(T[k])), outFP(T.cr,2), outFP(T.tr,2), outFP(T.br_,2)]});
+  rowsT.push({k:'total', c:['<b>TOTAL</b>', ...ODK.map(k => outFD(T[k])), outFP(T.cr,2), outFP(T.tr,2), outFP(T.br_,2)]});
   const rowsC = camps.map(r => ({k:'', c:[`<b>${esc(r.n)}</b>`, outFD(r.ut), outFD(r.at), outFD(r.cn), outFD(r.ct), outFD(r.it), outFD(r.br), outFP(r.tr,2), outFP(r.br_,2)]}));
   const box = (t, id, h, extra) => `<div class="card"><div class="sec">${t}</div>${extra || ''}<div style="height:${h}px"><canvas id="${id}"></canvas></div></div>`;
   o.innerHTML = head + pills + kpis + `
