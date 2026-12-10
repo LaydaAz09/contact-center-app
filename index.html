@@ -816,15 +816,17 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       </div>
     </div>
 
+    <div class="card" id="outAgentCard">
+      <div class="sec">Upload Dataset Agent Production Report per Bulan</div>
+      <div class="dm-grid" id="outAgGrid"></div>
+      <div id="outAgInputs" hidden></div>
+      <div class="dm-pills" id="outAgPills" style="margin:1rem 0 0"></div>
+    </div>
+
     <div class="card">
-      <div class="sec"><span id="icOutUp"></span>Upload File Agent &amp; Campaign Production Report</div>
+      <div class="sec"><span id="icOutUp"></span>Upload File Campaign Production Report &amp; Periode</div>
       <div class="up-grid">
         <div style="display:flex;flex-direction:column;gap:1.1rem">
-          <label class="drop" id="outDropAgent">
-            <input type="file" id="outFileAgent" accept=".xls,.xlsx">
-            <span class="ic" id="icOutUp2"></span>
-            <span><b id="outNameAgent">File AGENT PRODUCTION REPORT (.xls / .xlsx)</b><span>Report produksi per agent, dibaca otomatis</span></span>
-          </label>
           <label class="drop" id="outDropCamp">
             <input type="file" id="outFileCamp" accept=".xls,.xlsx">
             <span class="ic" id="icOutUp3"></span>
@@ -1049,7 +1051,7 @@ $("icModDig").innerHTML = ico("msg", 26);
 $("icModOut").innerHTML = ico("trend", 26);
 $("icModKls").innerHTML = ico("layers", 26);
 ["icInbUp","icDigUp","icOutUp","icKlsUp"].forEach(id => $(id).innerHTML = ico("up", 19));
-["icInbUp2","icDigUp2","icOutUp2","icOutUp3","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
+["icInbUp2","icDigUp2","icOutUp3","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
 $("icInbCal").innerHTML = ico("cal", 19);
 $("icInbBar").innerHTML = ico("bar", 19);
 $("icInbAct").innerHTML = ico("act", 19);
@@ -1889,13 +1891,14 @@ const OUT_AG = {a:'A',db:'C',ut:'G',at:'P',cn:'S',ct:'AB'};   // format baru: Fo
 const OUT_FU = [501,502], OUT_DL = [601];
 const OUT_CP = {a:'A',db:'F',ut:'J',at:'S',cn:'U',ct:'AB',it:'CG',br:'CM'};
 const OUT_PROGRAMS = {
-  "Ketersambungan Bale Syariah":{c:["Aktivasi Bale_NTB ALL","aktivasi bale 27 oktober 2026","BSN_BALESYARIAH_BALIKPAPAN","butuh_bantu_aktivasibales_ecb_kemenag","BALE KEMENAG"],x:["Wilyana Parhan Nur Zaman"]},
-  "BSN Prioritas-Drop Fund":{c:["BSN_DROPFUND_150","BSN_DROPFUND"],x:[]},
-  "BSN-Cicil Emas":{c:["BSN_GEMAS_HARMONI","CILEMBANDUNG","CROSS_SELLING","cross_selling_28_oktober_2026","CROSS_SELLING_CICIL_EMAS"],x:["Muhammad Farell Ardhan","Amaliah"]},
+  "Ketersambungan Bale Syariah":{c:["Aktivasi Bale_NTB ALL","aktivasi bale 27 oktober 2026","BSN_BALESYARIAH_BALIKPAPAN","butuh_bantu_aktivasibales_ecb_kemenag","BALE KEMENAG","BSN_BALESYARIAH_ETB_711_1","BSN_BALESYARIAH_ETB_711_2","BSN_BALESYARIAH_ETB_727","BSN_BALESYARIAH_NTB_701","BSN_BALESYARIAH_NTB_711","BSN_BALESYARIAH_NTB_712","KC_Malang_Aktivasi_Bale_Syariah_FINAL3"],x:["Wilyana Parhan Nur Zaman"]},
+  "BSN Prioritas-Drop Fund":{c:["BSN_DROPFUND_150","BSN_DROPFUND","BSN_DROPFUND_200"],x:[]},
+  "BSN-Cicil Emas":{c:["BSN_GEMAS_HARMONI","CILEMBANDUNG","CROSS_SELLING","cross_selling_28_oktober_2026","CROSS_SELLING_CICIL_EMAS","cilem_fasttrackbooking_berminat","cilem_fasttrackbooking_part3","psb_cilem_fasttrackbooking"],x:["Muhammad Farell Ardhan","Amaliah"]},
   "MRF-Refinancing":{c:["BSN_MRF_REFINANCING"],x:["Fadhilah Amalia"]},
   "RFD Deposito":{c:["BSN_RFD_DEPOSITO_1"],x:[]},
   "ETB ONE":{c:["data_all_etbone_belum_call_27_oktober_2026","data all etbone as of 27 oktober 2026","ETBone_Berminat","ETBone_Delivered","ETBone_Read"],x:[]},
-  "Complaint to Sell":{c:["complaint_to_sell_10_oktober_2026"],x:["Dini Julianti"]}
+  "Complaint to Sell":{c:["complaint_to_sell_10_oktober_2026"],x:["Dini Julianti"]},
+  "Cross Selling":{c:["CROSS_SELLING_REFINANCING","CROSS SELLING_EDEPOSITO","DARI_INBOUND_UNTUK_OUTBOUND"],x:[]}
 };
 const OUT_GROUPS = [
   [0,"Ketersambungan Bale Syariah",["Aktivasi Bale_NTB ALL","aktivasi bale 27 oktober 2026","butuh_bantu_aktivasibales_ecb_kemenag","KC_Malang_Aktivasi_Bale_Syariah_FINAL3","BSN_BALESYARIAH_BALIKPAPAN"]],
@@ -1920,6 +1923,8 @@ const OUT_CN = {};   // nama kode belum diketahui di format baru: grafik memakai
 const OUT_MK = ['db','ut','cn','at','ct','it','br'], OUT_MH = ['DATA BASE','UTILIZED','CONNECTED','ATTEMPTED','CONTACTED','FOLLOW UP','DEAL'];
 const OUT_S = {mode:'agent', data:{agent:null, campaign:null}, buf:null, rows:null, page:'prod', ex:true, scope:'Semua program', minUt:100, w:[25,35,40], ch:null};
 
+const OUT_A = {m:{}, view:'all', dt:{}};   // Agent Production Report per bulan
+const outASel = () => OUT_A.view === 'all' ? Object.keys(OUT_A.m).map(Number).sort((a,b) => a-b) : [OUT_A.view];
 const outL = s => { let n = 0; for(const c of s) n = n*26 + c.charCodeAt(0) - 64; return n - 1; };
 const outNorm = s => String(s).replace(/\s+/g,' ').trim().toLowerCase();
 const outNv = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
@@ -2028,11 +2033,22 @@ function outTableHtml(h, rows){
   return `<div class="tw"><table><thead><tr>${h.map((x,i) => `<th class="${i===0?'l':'r'}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr class="${r.k||''}">${r.c.map((x,i) => `<td class="${i===0?'l':'r'}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function outChartsHtml(sub){
-  const t = outSum(sub).codes;
-  const CATS = sub.some(r => r.nf) ? OUT_CATS_NEW : OUT_CATS;
-  const cats = CATS.map(k => { let n = 0; for(let c=k[1]; c<=k[2]; c++) n += t[c]||0; return [k[0], n, k[3]]; });
+  const nf = sub.some(r => r.nf), CATS = nf ? OUT_CATS_NEW : OUT_CATS;
+  const cats = CATS.map(k => [k[0], 0, k[3]]), codes = [];
+  for(const [rs, list] of [[sub.filter(r => !r.nf), OUT_CATS], [sub.filter(r => r.nf), OUT_CATS_NEW]]){
+    const t = outSum(rs).codes;
+    list.forEach(k => {
+      const cat = cats.find(c => c[0] === k[0]);
+      for(let c=k[1]; c<=k[2]; c++){
+        if(cat) cat[1] += t[c]||0;
+        if(t[c]>0){
+          const label = c+' · '+(OUT_CN[c]||k[0]), x = codes.find(y => y[0] === label);
+          if(x) x[1] += t[c]; else codes.push([label, t[c], k[3]]);
+        }
+      }
+    });
+  }
   const tot = cats.reduce((s,c) => s + c[1], 0) || 1;
-  const codes = []; CATS.forEach(k => { for(let c=k[1]; c<=k[2]; c++) if(t[c]>0) codes.push([c+' · '+(OUT_CN[c]||k[0]), t[c], k[3]]); });
   codes.sort((a,b) => b[1] - a[1]);
   const bars = (a, pc) => {
     const mx = Math.max(...a.map(x => x[1]), 1);
@@ -2058,7 +2074,12 @@ function outSheet(blocks){
   return ws;
 }
 function outSave(name, ws){
-  const wb = XLSX.read(OUT_S.buf, {type:'array'});
+  const sel = OUT_S.mode === 'agent' ? outASel() : [];
+  let wb;
+  if(sel.length > 1){   // semua bulan: tiap bulan jadi satu sheet, format datanya tetap
+    wb = XLSX.utils.book_new();
+    sel.forEach(m => { const x = XLSX.read(OUT_A.m[m].buf, {type:'array'}); XLSX.utils.book_append_sheet(wb, x.Sheets[x.SheetNames[0]], MONTHS_ID[m-1]); });
+  } else wb = XLSX.read(sel.length ? OUT_A.m[sel[0]].buf : OUT_S.buf, {type:'array'});
   wb.SheetNames.push('SUMMARY'); wb.Sheets.SUMMARY = ws;
   wb.Workbook = {Views:[{activeTab:wb.SheetNames.length-1}]};
   XLSX.writeFile(wb, name);
@@ -2170,7 +2191,7 @@ function outRenderMain(){
   $("outPeriodBox").hidden = p === '-';
   if(p !== '-'){ $("outPeriodBox").innerHTML = `${ico("cal",24)}<div><small>Periode Laporan</small><b>${esc(p)}</b></div>`; }
   if(!OUT_S.mode){ o.innerHTML = '<div class="welcome"><b>Pilih jenis report terlebih dahulu.</b>Gunakan pilihan Jenis Report di atas, lalu unggah file Excel Anda.</div>'; return; }
-  if(!OUT_S.rows){ o.innerHTML = `<div class="welcome"><b>Belum ada file ${OUT_S.mode === 'agent' ? 'Agent Production Report' : 'Campaign Production Report'} yang diunggah.</b>Unggah di kotak ${OUT_S.mode === 'agent' ? 'pertama' : 'kedua'} di atas, atau ganti Jenis Report.</div>`; return; }
+  if(!OUT_S.rows){ o.innerHTML = `<div class="welcome"><b>Belum ada file ${OUT_S.mode === 'agent' ? 'Agent Production Report' : 'Campaign Production Report'} yang diunggah.</b>Unggah ${OUT_S.mode === 'agent' ? 'di kartu bulan' : 'di kotak Campaign'} di atas, atau ganti Jenis Report.</div>`; return; }
 
   const kpiBlock = t => {
     const items = [
@@ -2186,7 +2207,10 @@ function outRenderMain(){
 
   try{
     if(OUT_S.mode === 'agent'){
-      const recs = parseOutAgent(OUT_S.rows);
+      const recs = outASel().flatMap(m => {
+        try{ return parseOutAgent(OUT_A.m[m].rows); }
+        catch(err){ throw new Error(MONTHS_ID[m-1] + ': ' + err.message); }
+      });
       if(!recs.length){ o.innerHTML = '<div class="msg-warn">Tidak ada data agent yang terbaca. Periksa format file Anda.</div>'; return; }
       const ex = OUT_S.ex;
       const tabs = [];
@@ -2206,7 +2230,7 @@ function outRenderMain(){
         rows.push(outRates({a:'TOTAL', ...outSum(sub)}));
         tabs.push({name, rows, note, sub});
       }
-      const known = new Set(Object.values(OUT_PROGRAMS).flatMap(c => c.c.map(outNorm)));
+      const known = new Set([...Object.values(OUT_PROGRAMS).flatMap(c => c.c), "CALL TEST", "CampaignDev", "UPLOAD1TES126AUG"].map(outNorm));   // campaign tes, sengaja diabaikan
       const unmappedA = [...new Set(recs.filter(r => !known.has(outNorm(r.c)) && !(r.c2 && known.has(outNorm(r.c2)))).map(r => r.c))];
       const sm = tabs.map(t => ({...t.rows[t.rows.length-1], a:t.name}));
       if(sm.length > 1) sm.push(outRates({a:'TOTAL', ...outSum(sm.map(x => ({...x, codes:{}})))}));
@@ -2289,18 +2313,19 @@ function outRenderMain(){
 const outTd = new Date(), outPad = n => String(n).padStart(2,'0');
 $("outD1").value = `${outTd.getFullYear()}-${outPad(outTd.getMonth()+1)}-01`;
 $("outD2").value = `${outTd.getFullYear()}-${outPad(outTd.getMonth()+1)}-${outPad(outTd.getDate())}`;
-const OUT_IN = {agent:"outFileAgent", campaign:"outFileCamp"};
+const OUT_IN = {campaign:"outFileCamp"};
 const OUT_NM = {agent:"Agent Production Report", campaign:"Campaign Production Report"};
 // tanggal disimpan terpisah untuk Agent dan Campaign
 const OUT_DT = {agent:[$("outD1").value, $("outD2").value], campaign:[$("outD1").value, $("outD2").value]};
 function outActivate(){
   [$("outD1").value, $("outD2").value] = OUT_DT[OUT_S.mode];
+  if(OUT_S.mode === 'agent') OUT_S.data.agent = OUT_A.m[outASel()[0]] || null;
   const d = OUT_S.data[OUT_S.mode];
   OUT_S.rows = d ? d.rows : null; OUT_S.buf = d ? d.buf : null;
 }
 function outSyncUi(){
-  const m = OUT_S.mode, A = OUT_S.data.agent, C = OUT_S.data.campaign;
-  $("outNameAgent").textContent = A ? A.name : "File AGENT PRODUCTION REPORT (.xls / .xlsx)";
+  const m = OUT_S.mode, C = OUT_S.data.campaign;
+  outAgentUi();
   $("outNameCamp").textContent = C ? C.name : "File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)";
   $("outTtl").textContent = m ? OUT_NM[m] : 'Production Report';
 }
@@ -2328,6 +2353,63 @@ Object.entries(OUT_IN).forEach(([mode, id]) => {
   };
 });
 
+/* ---- Agent Production Report: upload & filter per bulan ---- */
+const outYmd = d => `${d.getFullYear()}-${outPad(d.getMonth()+1)}-${outPad(d.getDate())}`;
+function outAgentDates(){
+  const sel = outASel(); if(!sel.length) return;
+  const y = outTd.getFullYear(), end = new Date(y, sel[sel.length-1], 0);
+  const cur = sel[sel.length-1] === outTd.getMonth()+1;
+  OUT_DT.agent = OUT_A.dt[OUT_A.view] || [outYmd(new Date(y, sel[0]-1, 1)), outYmd(cur ? outTd : end)];
+}
+function outAgentUi(){
+  const ups = Object.keys(OUT_A.m).map(Number).sort((a,b) => a-b);
+  $("outAgGrid").innerHTML = MONTHS_ID.map((n,i) => {
+    const m = i+1, x = OUT_A.m[m];
+    return x
+      ? `<div class="dm on"><button type="button" class="dm-x" title="Hapus dataset" onclick="outAgentDel(${m})">✕</button><div class="dm-n">${n}</div><div class="dm-s">✓ Terunggah</div><div class="dm-f" title="${esc(x.name)}">${esc(x.name)}</div><label class="dm-b" for="outFileAgent${m}">Ganti</label></div>`
+      : `<label class="dm" for="outFileAgent${m}"><div class="dm-n">${n}</div><div class="dm-plus">＋</div><div class="dm-f">Unggah dataset</div></label>`;
+  }).join('');
+  const pill = (v, t) => `<button type="button" class="${OUT_A.view===v?'on':''}" onclick="outAgentView(${v === 'all' ? "'all'" : v})">${t}</button>`;
+  $("outAgPills").innerHTML = ups.length ? `<b style="align-self:center;font-size:.82rem;color:var(--dark)">Filter bulan:</b>` + pill('all','Semua bulan') + ups.map(m => pill(m, MONTHS_ID[m-1])).join('') : '';
+}
+function outAgentShow(v){
+  OUT_A.view = v; outAgentDates(); outActivate(); outSyncUi();
+}
+function outAgentView(v){
+  if(OUT_S.mode !== 'agent'){ OUT_S.mode = 'agent'; $("outMenu").value = 'agent'; OUT_S.page = 'prod'; }
+  outAgentShow(v); renderOutbound();
+}
+function outAgentDel(m){
+  if(!$("ccBar").classList.contains('isAdmin')){ alert('Hanya admin yang bisa menghapus data.'); return; }
+  if(!confirm(`Hapus dataset Agent ${MONTHS_ID[m-1]}?`)) return;
+  delete OUT_A.m[m]; delete OUT_A.dt[m]; delete OUT_A.dt.all;
+  document.dispatchEvent(new CustomEvent('cc-remove', {detail:'outFileAgent' + m}));
+  if(OUT_A.view === m) OUT_A.view = 'all';
+  if(OUT_S.mode === 'agent'){ outAgentShow(OUT_A.view); renderOutbound(); } else outAgentUi();
+}
+MONTHS_ID.forEach((n,i) => {
+  const m = i+1, inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.xls,.xlsx'; inp.id = 'outFileAgent' + m;
+  $("outAgInputs").appendChild(inp);
+  inp.onchange = e => {
+    const f = inp.files[0]; if(!f) return;
+    const user = e.isTrusted, rd = new FileReader();
+    rd.onload = ev => {
+      try{
+        const buf = ev.target.result, wb = XLSX.read(buf, {type:'array'});
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:null});
+        OUT_A.m[m] = {buf, rows, name:f.name};
+      }catch(err){ alert(f.name + ': ' + err.message); return; }
+      delete OUT_A.dt.all;
+      if(user || (OUT_S.mode !== 'agent' && !OUT_S.data[OUT_S.mode])){ OUT_S.mode = 'agent'; $("outMenu").value = 'agent'; OUT_S.page = 'prod'; }
+      OUT_A.view = user ? m : 'all';
+      if(OUT_S.mode === 'agent'){ outAgentShow(OUT_A.view); renderOutbound(); } else outAgentUi();
+      inp.value = '';
+    };
+    rd.readAsArrayBuffer(f);
+  };
+});
+
 /* ---- Daily Production Report (dataset per bulan, format DailyProductivityReport) ---- */
 const OUT_D = {m:{}, view:'all', metric:'ct'}; let OUT_DCH = [];
 const OUT_PG = [['prod','📊 Production Report'],['daily','📅 Daily Production Report'],['perf','🏆 Summary Performance Agent']];
@@ -2335,6 +2417,7 @@ function outTabsHtml(){ return `<div class="subtabs">${OUT_PG.map(([k,t]) => `<b
 function outGo(k){ OUT_S.page = k; if(k === 'perf' && OUT_S.mode !== 'agent'){ OUT_S.mode = 'agent'; $("outMenu").value = 'agent'; outActivate(); outSyncUi(); } renderOutbound(); }
 function outTopToggle(daily){
   const c = $("outD1").closest('.card'); if(c) c.style.display = daily ? 'none' : '';
+  $("outAgentCard").style.display = daily ? 'none' : '';
   const pb = $("outPeriodBox"); if(pb) pb.style.display = daily ? 'none' : '';
 }
 function renderOutbound(){
@@ -2444,6 +2527,7 @@ $("outBody").addEventListener('change', e => {
 });
 $("outD1").onchange = $("outD2").onchange = () => {
   OUT_DT[OUT_S.mode] = [$("outD1").value, $("outD2").value];
+  if(OUT_S.mode === 'agent') OUT_A.dt[OUT_A.view] = OUT_DT.agent;
   renderOutbound();
 };
 outSyncUi(); renderOutbound();
@@ -3373,8 +3457,8 @@ $("csoDl").onclick = async () => {
 </div></div>
 <script>
 (function(){
-const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",outFileAgent:"Outbound - Agent Production Report",outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
-const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",outDropAgent:"outFileAgent",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
+const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",...Object.fromEntries(["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map((n,i)=>["outFileAgent"+(i+1),"Outbound - Agent "+n])),outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
+const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
 const $=id=>document.getElementById(id);
 let cur={}, restoring=false, bypass=false, redo=false, tT;
 let dirty=new Set(), pubTimer=null, pubBusy=false, pubAgain=false;
@@ -3424,16 +3508,28 @@ const TOKEN_KEY="ccGhToken";
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const fmtTs=t=>{try{return new Date(t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});}catch(e){return "";}};
 
+// data agent lama (1 file) dipindah ke kartu bulan: dari nama file, kalau tidak ada dari bulan terakhir disimpan
+function migrateAgent(meta){
+  const sl=meta.slots||{};
+  if(sl.outFile){const k=(meta.settings||{}).outMenu==="campaign"?"outFileCamp":"outFileAgent";if(!sl[k])sl[k]=sl.outFile;delete sl.outFile;}
+  const old=sl.outFileAgent;if(!old)return;
+  const nm=((old[0]||{}).name||"").toLowerCase();
+  let m=["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"].findIndex(x=>nm.includes(x))+1;
+  if(!m)m=new Date(meta.updatedAt||Date.now()).getMonth()+1;
+  if(!sl["outFileAgent"+m])sl["outFileAgent"+m]=old;
+  delete sl.outFileAgent;
+}
+document.addEventListener("cc-remove",e=>{if(mode!=="admin")return;cur[e.detail]=[];dirty.add(e.detail);schedulePublish();});
 async function restore(){
   let meta;
   try{const r=await fetch(GH.dir+"/meta.json",{cache:"no-cache"});if(!r.ok)return;meta=await r.json();}catch(e){return;}
+  migrateAgent(meta);
   const slots=meta.slots||{},s=meta.settings||{};
-  if(slots.outFile){const k=s.outMenu==="campaign"?"outFileCamp":"outFileAgent";if(!slots[k])slots[k]=slots.outFile;delete slots.outFile;}
   if(!Object.keys(slots).length)return;
   if(s.klsBulan!=null)$("klsBulan").value=s.klsBulan;
   if(s.csoYear)$("csoYear").value=s.csoYear;
   {
-    const has={agent:!!(slots.outFileAgent||[]).length,campaign:!!(slots.outFileCamp||[]).length};
+    const has={agent:Object.keys(slots).some(k=>/^outFileAgent\d+$/.test(k)),campaign:!!(slots.outFileCamp||[]).length};
     const om=has[s.outMenu]?s.outMenu:(has.agent?"agent":has.campaign?"campaign":"");
     if(om){restoring=true;$("outMenu").value=om;$("outMenu").dispatchEvent(new Event("change"));restoring=false;}
   }
@@ -3490,7 +3586,7 @@ async function publish(all){
   if(!localStorage.getItem(TOKEN_KEY)&&!(await askToken())){toast("Data belum tersimpan ke server. Klik ☁️ Simpan ke Server setelah token terhubung.",true,6000);return;}
   if(pubBusy){pubAgain=true;return;}
   pubBusy=true;
-  const ids=all?Object.keys(SLOTS).filter(hasData):[...dirty];
+  const ids=all?[...new Set([...Object.keys(SLOTS).filter(hasData),...dirty])]:[...dirty];
   ids.forEach(i=>dirty.delete(i));
   try{
     toast("Menyimpan ke server…",false,0);
@@ -3500,10 +3596,10 @@ async function publish(all){
     let meta={slots:{},settings:{}};
     try{meta=await gh("/contents/"+GH.dir+"/meta.json?ref="+br,{raw:true});}catch(e){if(e.status!==404)throw e;}
     meta.slots=meta.slots||{};
-    if(meta.slots.outFile){const k=(meta.settings&&meta.settings.outMenu)==="campaign"?"outFileCamp":"outFileAgent";if(!meta.slots[k])meta.slots[k]=meta.slots.outFile;delete meta.slots.outFile;}
+    migrateAgent(meta);
     const ts=Date.now(),tree=[];
     for(const id of ids){
-      const es=cur[id]||[];if(!es.length)continue;
+      const es=cur[id]||[];if(!es.length){delete meta.slots[id];continue;}
       const out=[];
       for(let i=0;i<es.length;i++){
         const e=es[i];
