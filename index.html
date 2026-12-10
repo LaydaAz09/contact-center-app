@@ -396,26 +396,26 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 .filter-option small{color:var(--muted);font-size:11px}
 
 /* DIGITAL LAYOUT EXTRAS (STRUKTUR 3 KOLOM BAWAH & WARNA DONUT/LEGEND SEPERTI REFERENSI) */
-#digContent .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
-#digContent .kpi{
+#digContent .kpis,#topContent .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+#digContent .kpi,#topContent .kpi{
   background:#f1f9f4;border:1px solid #d6ebdf;border-radius:12px;
   padding:12px 14px;display:flex;align-items:center;gap:12px;min-height:92px;box-shadow:none;
 }
-#digContent .kic{
+#digContent .kic,#topContent .kic{
   flex:0 0 50px;height:50px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;font-size:22px;color:#fff;background:#0f7a43;
 }
-#digContent .kl{font-size:13px;font-weight:700;line-height:1.15;color:var(--ink)}
-#digContent .kv{font-size:25px;font-weight:800;line-height:1.15;color:#0b4f2e}
-#digContent .ks{font-size:12.5px;color:#4b5d54}
+#digContent .kl,#topContent .kl{font-size:13px;font-weight:700;line-height:1.15;color:var(--ink)}
+#digContent .kv,#topContent .kv{font-size:25px;font-weight:800;line-height:1.15;color:#0b4f2e}
+#digContent .ks,#topContent .ks{font-size:12.5px;color:#4b5d54}
 
-#digContent .panel{background:#fff;border:1px solid #d6ebdf;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
-#digContent .ph{background:linear-gradient(90deg,#0b5c34,#12804a);color:#fff;font-weight:700;font-size:15.5px;padding:9px 14px}
-#digContent .pb{padding:10px 12px;display:flex;flex-direction:column;min-height:0}
-#digContent .row{display:grid;gap:12px;margin-bottom:12px}
-#digContent .r2{grid-template-columns:1.25fr 1fr}
-#digContent .r3{grid-template-columns:1.1fr 1fr 1fr}
-#digContent .fill{position:relative;flex:1;min-height:0;min-width:0}
+#digContent .panel,#topContent .panel{background:#fff;border:1px solid #d6ebdf;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+#digContent .ph,#topContent .ph{background:linear-gradient(90deg,#0b5c34,#12804a);color:#fff;font-weight:700;font-size:15.5px;padding:9px 14px}
+#digContent .pb,#topContent .pb{padding:10px 12px;display:flex;flex-direction:column;min-height:0}
+#digContent .row,#topContent .row{display:grid;gap:12px;margin-bottom:12px}
+#digContent .r2,#topContent .r2{grid-template-columns:1.25fr 1fr}
+#digContent .r3,#topContent .r3{grid-template-columns:1.1fr 1fr 1fr}
+#digContent .fill,#topContent .fill{position:relative;flex:1;min-height:0;min-width:0}
 
 .flexrow{display:flex;gap:12px;align-items:center;height:100%;flex:1;min-height:0}
 .flexrow>.fill{flex:1.1 1 0;height:100%}
@@ -450,17 +450,55 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 .slg{display:flex;gap:14px;justify-content:center;font-size:12px;margin:8px 0}
 .slg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .note-box{background:var(--mint);border:1px solid #C8E7D5;border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--dark);margin-top:8px;font-weight:600}
-#digContent .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
-#digContent .metric .mk{font-size:13px;color:#5b6b62}
-#digContent .metric .mv{font-size:28px;font-weight:800;color:#0b4f2e}
-#digContent .metric .md{font-size:13px;font-weight:600}
-#digContent .up{color:#0f7a43}
-#digContent .down{color:#c62828}
-#digContent .alert{padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:12px}
-#digContent .alert.ok{background:#e3f6ea;color:#17673b}
-#digContent .alert.warn{background:#fff3d6;color:#8a5a00}
-#digContent h2.pt{margin:14px 0 8px;font-size:15px;color:#0b5c34}
+#digContent .metrics,#topContent .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+#digContent .metric .mk,#topContent .metric .mk{font-size:13px;color:#5b6b62}
+#digContent .metric .mv,#topContent .metric .mv{font-size:28px;font-weight:800;color:#0b4f2e}
+#digContent .metric .md,#topContent .metric .md{font-size:13px;font-weight:600}
+#digContent .up,#topContent .up{color:#0f7a43}
+#digContent .down,#topContent .down{color:#c62828}
+#digContent .alert,#topContent .alert{padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:12px}
+#digContent .alert.ok,#topContent .alert.ok{background:#e3f6ea;color:#17673b}
+#digContent .alert.warn,#topContent .alert.warn{background:#fff3d6;color:#8a5a00}
+#digContent h2.pt,#topContent h2.pt{margin:14px 0 8px;font-size:15px;color:#0b5c34}
 
+/* Sub: Top 10 Pengaduan */
+#digContent .t10,#topContent .t10{display:flex;flex-direction:column;gap:9px;padding:2px 0}
+#digContent .t10r,#topContent .t10r{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center}
+#digContent .t10n,#topContent .t10n{width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--dark);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+#digContent .t10r:nth-child(-n+3) .t10n,#topContent .t10r:nth-child(-n+3) .t10n{background:var(--accent);color:#4a3200}
+#digContent .t10t,#topContent .t10t{font-size:12.8px;font-weight:600;color:#26382d;line-height:1.25;margin-bottom:4px}
+#digContent .t10b,#topContent .t10b{display:flex;align-items:center;gap:8px}
+#digContent .t10bar,#topContent .t10bar{height:16px;border-radius:4px;background:linear-gradient(90deg,#0b5c34,#17844c);min-width:3px}
+#digContent .t10v,#topContent .t10v{font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums}
+#digContent .t10p,#topContent .t10p{font-size:12px;color:var(--muted);font-weight:600}
+#digContent .t10note,#topContent .t10note{font-size:12px;color:#7C5300;background:#FFF6DD;border:1px solid #F0DC9A;border-radius:10px;padding:6px 10px;margin:0 0 12px;font-weight:600}
+#digContent td.t10d,#topContent td.t10d{text-align:left;white-space:normal;min-width:260px;font-weight:600}
+#digContent .t10chips,#topContent .t10chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#digContent .t10chip,#topContent .t10chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;font-family:inherit}
+#digContent .t10chip:hover,#topContent .t10chip:hover{border-color:var(--mid);color:var(--dark)}
+#digContent .t10chip.on,#topContent .t10chip.on{background:var(--dark);border-color:var(--dark);color:#fff;box-shadow:0 3px 8px rgba(11,90,52,.25)}
+#digContent .t10chip.off,#topContent .t10chip.off{opacity:.4;cursor:default}
+#digContent .t10dot,#topContent .t10dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#digContent th.t10sel,#topContent th.t10sel{background:var(--accent);color:#3d2900}
+
+
+#topContent .kpis.k3{grid-template-columns:repeat(3,1fr)}
+#topContent .t10r{padding:5px 8px;border-radius:10px;border:1.5px solid transparent;transition:background .15s}
+#topContent .t10r:hover{background:#F3F9F5}
+#topContent .t10r.sel{background:#E7F5EC;border-color:#9BD3AE}
+#topContent .t10bar{background:#7FC499;height:18px;border-radius:5px}
+#topContent .t10bar.first{background:#0B5A34}
+#topContent .t10r:nth-child(-n+3) .t10bar:not(.first){background:#17844C}
+#topContent .t10{gap:4px}
+#topContent .t10hint{font-weight:500;opacity:.85;font-size:12px;margin-left:6px}
+#topContent .t10foot{font-size:11.5px;color:var(--muted);margin-top:8px;padding:0 4px}
+#topContent .t10det{margin-top:6px}
+#topContent .t10det summary{cursor:pointer;font-weight:700;color:var(--dark);font-size:14px;padding:10px 4px;list-style:none}
+#topContent .t10det summary::-webkit-details-marker{display:none}
+#topContent .t10det[open] summary{margin-bottom:6px}
+@media(max-width:680px){#topContent .kpis.k3{grid-template-columns:1fr}}
+#topContent .t10sub{font-size:13px;font-weight:700;color:#8a5a00;margin:0 0 6px;line-height:1.25}
+#topContent .t10cap{font-size:12.5px;color:#33483c;margin-top:8px;padding:7px 10px;background:#F3F9F5;border-radius:8px}
 .view-section{display:none}
 .view-section.active{display:block}
 [hidden]{display:none!important}
@@ -468,8 +506,8 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 @media(max-width:1023px){
   .home-grid,.up-grid,.cols-2{grid-template-columns:1fr}
   .grp.r{padding-left:0;border-left:0}
-  #digContent .kpis{grid-template-columns:repeat(3,1fr)}
-  #digContent .r2,#digContent .r3,#digContent .metrics{grid-template-columns:1fr}
+  #digContent .kpis,#topContent .kpis{grid-template-columns:repeat(3,1fr)}
+  #digContent .r2,#topContent .r2,#digContent .r3,#topContent .r3,#digContent .metrics,#topContent .metrics{grid-template-columns:1fr}
 }
 @media(max-width:680px){
   .topbar{padding:.7rem 1rem}
@@ -478,7 +516,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
   .hero h1{font-size:1.55rem}
   .grp.l{grid-template-columns:1fr 1fr}
   .grp.r{grid-template-columns:1fr}
-  #digContent .kpis{grid-template-columns:repeat(2,1fr)}
+  #digContent .kpis,#topContent .kpis{grid-template-columns:repeat(2,1fr)}
 }
 /* CSO MODULE */
 .cso-k{background:#fff;border:1px solid var(--line);border-radius:16px;padding:.95rem 1.1rem;box-shadow:var(--shadow)}
@@ -708,6 +746,12 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       </div>
     </div>
 
+    <div class="subtabs noprint" id="inbSubs">
+      <button class="subtab on" data-k="dash" onclick="inbSub('dash')">📊 Dashboard Ringkasan</button>
+      <button class="subtab" data-k="top" onclick="inbSub('top')">🏆 Top 10 Pengaduan</button>
+    </div>
+
+    <div id="inbMain">
     <div class="card">
       <div class="sec"><span id="icInbUp"></span>Upload Data Call Tracking</div>
       <div class="up-grid">
@@ -754,6 +798,25 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
         <div class="chart-box"><canvas id="cInbHr"></canvas></div>
       </div>
     </div>
+    </div><!-- /inbMain -->
+
+    <div class="card" id="topUpCard" hidden>
+      <div class="sec"><span id="icTopUp"></span>Upload Data Top 10 Pengaduan</div>
+      <div class="up-grid">
+        <label class="drop" id="topDrop">
+          <input type="file" id="topFile" accept=".xlsx,.xlsm,.xls">
+          <span class="ic" id="icTopUp2"></span>
+          <span><b id="topFname">Pilih file Data Report Inbound (.xlsx)</b><span>Sheet &ldquo;Data 10 Top Informasi&rdquo; dibaca otomatis &middot; klik atau seret file</span></span>
+        </label>
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <div class="field"><label for="topSheet">Sheet Data</label><select id="topSheet" disabled><option>-</option></select></div>
+            <div class="field"><label for="topMonth">Periode</label><select id="topMonth" disabled><option>-</option></select></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="topContent" hidden></div>
   </section>
 
   <!-- ==================== VIEW 2: DIGITAL CHANNEL ==================== -->
@@ -1050,8 +1113,8 @@ $("icModInb").innerHTML = ico("headphones", 26);
 $("icModDig").innerHTML = ico("msg", 26);
 $("icModOut").innerHTML = ico("trend", 26);
 $("icModKls").innerHTML = ico("layers", 26);
-["icInbUp","icDigUp","icOutUp","icKlsUp"].forEach(id => $(id).innerHTML = ico("up", 19));
-["icInbUp2","icDigUp2","icOutUp3","icKlsUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
+["icInbUp","icDigUp","icOutUp","icKlsUp","icTopUp"].forEach(id => $(id).innerHTML = ico("up", 19));
+["icInbUp2","icDigUp2","icOutUp3","icKlsUp2","icTopUp2"].forEach(id => $(id).innerHTML = ico("up", 23));
 $("icInbCal").innerHTML = ico("cal", 19);
 $("icInbBar").innerHTML = ico("bar", 19);
 $("icInbAct").innerHTML = ico("act", 19);
@@ -1883,6 +1946,187 @@ const digHandle = async e => {
 };
 $("digMonth").onchange = e => { DIG_STATE.sel = e.target.value === "all" ? "all" : +e.target.value; digPickMonth(); renderDigital(); };
 $("digRekap").onchange = digHandle;
+
+/* ============================================================================
+   INBOUND VOICE - SUB: TOP 10 PENGADUAN  (sheet "Data 10 Top ...", diunggah langsung di sub-menu ini)
+   ============================================================================ */
+let topCharts = [];
+const topKill = () => { topCharts.forEach(c => c.destroy()); topCharts = []; };
+let INB_SUB = "dash";
+function inbSub(k){
+  INB_SUB = k; const t = k === "top";
+  $("inbMain").hidden = t; $("topUpCard").hidden = !t; $("topContent").hidden = !t;
+  document.querySelectorAll("#inbSubs .subtab").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  if(t) renderTop10(); else { topKill(); if(INB_DATA) renderInbound(); }
+}
+const TOP_ST = {fname:"", wb:null, sheets:[], sheet:"", data:null, sel:"total"};
+const TOP_MAP = {jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
+const TOP_COL = ["#0B5A34","#F2B83B","#2D9CF0","#D93025","#8E5BD6","#17A589","#E67E22","#5D6D7E","#C2185B","#8D6E63"];
+function topPick(v){ TOP_ST.sel = v === "total" ? "total" : +v; $("topMonth").value = String(v); renderTop10(); }
+const topTxt = s => String(s == null ? "" : s).replace(/[\s\u00a0]+/g, " ").trim();
+const topKey = s => topTxt(s).toLowerCase();
+const topMonthOf = s => { const k = topTxt(s).toLowerCase(); return /^[a-z]{3,9}$/.test(k) && k !== "deskripsi" ? TOP_MAP[k.slice(0,3)] : undefined; };
+const topNum = v => { if(typeof v === "number" && isFinite(v)) return v; if(typeof v === "string"){ const t = v.replace(/[\s\u00a0.,]/g, ""); if(/^\d+$/.test(t)) return +t; } return null; };
+const topPct = x => digFmtPct1(x);
+
+function topParse(ws, sheetName){
+  const rows = digSheetRows(ws), g = (r,c) => (rows[r] && rows[r][c] != null) ? rows[r][c] : null;
+  const isHead = r => /^deskripsi/i.test(topTxt(g(r,0)));
+  let h = -1;
+  for(let r = 0; r < rows.length && h < 0; r++){
+    if(!isHead(r)) continue;
+    let n = 0; for(let c = 1; c < rows[r].length; c++) if(topMonthOf(g(r,c)) !== undefined) n++;
+    if(n >= 2) h = r;
+  }
+  if(h < 0) throw new Error(`Tabel "Deskripsi + Jan–Des" tidak ditemukan di sheet "${sheetName}".`);
+  const colM = []; let totCol = -1;
+  for(let c = 1; c < rows[h].length; c++){
+    const m = topMonthOf(g(h,c));
+    if(m !== undefined) colM.push([c, m]); else if(/^total/i.test(topTxt(g(h,c)))) totCol = c;
+  }
+  const items = []; let r = h + 1;
+  for(; r < rows.length && topTxt(g(r,0)) && !isHead(r); r++){
+    const m = Array(12).fill(null);
+    colM.forEach(([c, mi]) => { const v = topNum(g(r,c)); if(v != null) m[mi] = v; });
+    let total = totCol >= 0 ? topNum(g(r,totCol)) : null;
+    if(total == null) total = m.reduce((a,b) => a + (b || 0), 0);
+    items.push({name: topTxt(g(r,0)), m, total});
+  }
+  if(!items.length) throw new Error(`Tidak ada baris data di bawah header pada sheet "${sheetName}".`);
+  let block = null;
+  for(; r < rows.length && !block; r++){
+    if(!isHead(r)) continue;
+    let c = 1; while(c < rows[r].length && topMonthOf(g(r,c)) === undefined) c++;
+    if(c >= rows[r].length) continue;
+    block = {month: topMonthOf(g(r,c)), items: []};
+    for(let q = r + 1; q < rows.length && topTxt(g(q,0)); q++){ const v = topNum(g(q,c)); if(v != null) block.items.push({name: topTxt(g(q,0)), v}); }
+  }
+  let note = "";
+  for(let q = 0; q < Math.min(rows.length, 40) && !note; q++) for(let c = 0; c < (rows[q]||[]).length; c++){ const t = topTxt(g(q,c)); if(/^update/i.test(t)){ note = t; break; } }
+  const dm = /(\d{1,2}\/\d{1,2}\/\d{4})/.exec(note);
+  const months = [];
+  for(let m = 0; m < 12; m++) if(items.some(i => i.m[m] > 0) || (block && block.month === m && block.items.length)) months.push(m);
+  if(!months.length) throw new Error(`Sheet "${sheetName}" belum berisi angka per bulan.`);
+  return {items, block, note, upd: dm ? dm[1] : "", months};
+}
+function topRank(D, sel){
+  if(sel === "total") return D.items.map(i => ({name: i.name, v: i.total, i})).sort((a,b) => b.v - a.v);
+  if(D.block && D.block.month === sel && D.block.items.length)
+    return D.block.items.map(b => ({name: b.name, v: b.v, i: D.items.find(i => topKey(i.name) === topKey(b.name)) || null})).sort((a,b) => b.v - a.v).slice(0,10);
+  return D.items.map(i => ({name: i.name, v: i.m[sel] || 0, i})).filter(x => x.v > 0).sort((a,b) => b.v - a.v).slice(0,10);
+}
+const topMonthSum = (D, m) => (D.block && D.block.month === m && D.block.items.length) ? D.block.items.reduce((s,b) => s + b.v, 0) : D.items.reduce((s,i) => s + (i.m[m] || 0), 0);
+const topPartial = (D, m) => !!(D.block && D.block.month === m && m === D.months[D.months.length-1] && D.upd);
+
+function topFillSel(){
+  const D = TOP_ST.data, last = D.months[D.months.length-1];
+  $("topSheet").innerHTML = TOP_ST.sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  $("topSheet").value = TOP_ST.sheet; $("topSheet").disabled = TOP_ST.sheets.length < 2;
+  $("topMonth").innerHTML = `<option value="total">Total (${MONTHS_SHORT[D.months[0]]}${D.months.length > 1 ? " – " + MONTHS_SHORT[last] : ""})</option>` +
+    D.months.map(m => `<option value="${m}">${MONTHS_ID[m]}${topPartial(D,m) ? " (s/d " + D.upd + ")" : ""}</option>`).join("");
+  $("topMonth").value = TOP_ST.sel === "total" ? "total" : String(TOP_ST.sel); $("topMonth").disabled = false;
+}
+const topLbl = {id:"topLbl", afterDatasetsDraw(ch){
+  const x = ch.ctx; x.save(); x.font = "700 11px Inter,system-ui,sans-serif"; x.fillStyle = "#26382d"; x.textAlign = "center";
+  ch.getDatasetMeta(0).data.forEach((bar, i) => { const v = ch.data.datasets[0].data[i]; if(v) x.fillText(inbInt(v), bar.x, bar.y - 5); }); x.restore(); }};
+function topBarChart(id, D, vals, base, hi, dark){
+  const last = D.months[D.months.length-1], sel = TOP_ST.sel;
+  const colors = D.months.map(m => {
+    const partial = topPartial(D, m), on = sel === "total" || sel === m;
+    return on ? (partial ? hi : dark) : base;
+  });
+  topCharts.push(new Chart($(id), {type:"bar", plugins:[topLbl],
+    data:{labels:D.months.map(m => MONTHS_SHORT[m]), datasets:[{data:vals, backgroundColor:colors, borderRadius:5, maxBarThickness:38}]},
+    options:{maintainAspectRatio:false, layout:{padding:{top:20}},
+      onClick:(e, els) => { if(els.length) topPick(D.months[els[0].index]); },
+      onHover:(e, els) => { e.native.target.style.cursor = els.length ? "pointer" : "default"; },
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => " " + inbInt(c.parsed.y) + (topPartial(D, D.months[c.dataIndex]) ? " (data parsial)" : "")}}},
+      scales:{x:{grid:{display:false}, ticks:{font:{weight:"600"}}}, y:{display:false, beginAtZero:true, grace:"8%"}}}}));
+}
+function renderTop10(){
+  topKill();
+  const D = TOP_ST.data, out = $("topContent");
+  if(!D){
+    out.innerHTML = '<div class="welcome"><b>Belum ada data Top 10 Pengaduan.</b>Unggah file <b>Data_Report_Inbound_...xlsx</b> di atas &mdash; sheet <b>Data 10 Top Informasi</b> dibaca otomatis.</div>';
+    return;
+  }
+  $("topFname").textContent = TOP_ST.fname;
+  const sel = TOP_ST.sel, last = D.months[D.months.length-1];
+  const list = topRank(D, sel), sum = list.reduce((s,x) => s + x.v, 0), vmax = list[0] ? list[0].v : 1;
+  const per = sel === "total" ? `Total ${MONTHS_SHORT[D.months[0]]}${D.months.length > 1 ? " – " + MONTHS_SHORT[last] : ""}` : MONTHS_ID[sel];
+  const pctOf = v => sum ? v / sum * 100 : 0;
+  const msum = D.months.map(m => topMonthSum(D, m));
+
+  const kpiCard = (ic, l, v, sub, vs) => `<div class="kpi"><div class="kic">${ic}</div><div><div class="kl">${l}</div><div class="kv"${vs ? ` style="font-size:${vs}px"` : ""}>${v}</div><div class="ks">${sub || ""}</div></div></div>`;
+  let k3;
+  if(sel === "total") k3 = kpiCard("📊", "Rata-rata per Bulan", inbInt(sum / D.months.length), "dari Top 10");
+  else {
+    const pos = D.months.indexOf(sel), prev = pos > 0 ? msum[pos-1] : null, cur = msum[pos];
+    k3 = prev ? kpiCard(cur >= prev ? "📈" : "📉", "vs Bulan Lalu", `${cur >= prev ? "+" : "−"}${topPct(Math.abs(cur - prev) / prev * 100)}`, `${MONTHS_SHORT[D.months[pos-1]]}: ${inbInt(prev)}${topPartial(D, sel) ? " · data parsial" : ""}`)
+                : kpiCard("📈", "vs Bulan Lalu", "-", "Bulan pertama data");
+  }
+  const showPartial = D.upd && D.block && D.block.month === last && (sel === "total" || sel === last);
+  const partialNote = showPartial ? `<div class="t10note">⚠ Data ${MONTHS_ID[last]} masih berjalan (${esc(D.note || "update s/d " + D.upd)}), angkanya bisa bertambah.</div>` : "";
+  const offNote = sel !== "total" && !(D.block && D.block.month === sel) ? `<div class="t10foot">Peringkat bulan ini dihitung di antara 10 besar total tahunan.</div>` : "";
+
+  const rowsHtml = list.map((x, i) => `<div class="t10r"><div class="t10n">${i+1}</div><div><div class="t10t">${esc(x.name)}</div><div class="t10b"><div class="t10bar ${i === 0 ? "first" : ""}" style="width:${Math.max(x.v / vmax * 70, .8)}%"></div><span class="t10v">${inbInt(x.v)}</span><span class="t10p">${topPct(pctOf(x.v))}</span></div></div></div>`).join("");
+
+  const byTot = [...D.items].sort((a,b) => b.total - a.total);
+  const mHead = D.months.map(m => `<th class="r ${sel === m ? "t10sel" : ""}">${MONTHS_SHORT[m]}</th>`).join("");
+  const tbl = byTot.map((it, i) => {
+    const rmax = Math.max(1, ...D.months.map(m => it.m[m] || 0));
+    const cells = D.months.map(m => { const v = it.m[m]; return `<td class="r" style="${v ? `background:rgba(23,132,76,${(.04 + .5 * v / rmax).toFixed(2)})` : ""}${sel === m ? ";font-weight:800" : ""}">${v == null ? "-" : inbInt(v)}</td>`; }).join("");
+    return `<tr><td>${i+1}</td><td class="l t10d">${esc(it.name)}</td>${cells}<td class="r"><b>${inbInt(it.total)}</b></td></tr>`;
+  }).join("");
+  const totRow = `<tr class="total"><td></td><td class="l">Total Top 10</td>${msum.map(v => `<td class="r">${inbInt(v)}</td>`).join("")}<td class="r">${inbInt(byTot.reduce((s,i) => s + i.total, 0))}</td></tr>`;
+
+  out.innerHTML = partialNote + `
+    <div class="kpis k3">
+      ${kpiCard("🏆", "Total Top 10 — " + esc(per), inbInt(sum), "kasus")}
+      ${kpiCard("🥇", "Peringkat 1", esc(list[0].name), `${inbInt(list[0].v)} kasus · ${topPct(pctOf(list[0].v))} dari Top 10`, 14)}
+      ${k3}
+    </div>
+    <div class="row r2">
+      <div class="panel"><div class="ph">🏆 Top 10 Pengaduan — ${esc(per)}</div><div class="pb"><div class="t10">${rowsHtml}</div>${offNote}</div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="panel"><div class="ph">📊 Total Top 10 per Bulan <span class="t10hint">klik batang untuk pilih bulan</span></div><div class="pb" style="height:235px"><div class="fill"><canvas id="cTopMonth"></canvas></div></div></div>
+        <div class="panel"><div class="ph">📈 Tren Bulanan — 5 Teratas</div><div class="pb"><div style="height:300px;position:relative"><canvas id="cTopItem"></canvas></div></div></div>
+      </div>
+    </div>
+    <details class="t10det"><summary>📋 Lihat tabel rincian Top 10 per bulan</summary>
+      <div class="tw"><table><thead><tr><th>No</th><th class="l">Deskripsi</th>${mHead}<th class="r">Total</th></tr></thead><tbody>${tbl}${totRow}</tbody></table></div>
+    </details>
+    <div class="noprint" style="margin-top:12px"><button class="btn ghost" onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>`;
+
+  topBarChart("cTopMonth", D, msum, "#A9D9B9", "#8FC9A3", "#17844C");
+  const top5 = byTot.slice(0, 5), cols = ["#0B5A34", "#E3A322", "#2D9CF0", "#D93025", "#8E5BD6"], lastPartial = topPartial(D, last);
+  topCharts.push(new Chart($("cTopItem"), {type:"line",
+    data:{labels:D.months.map(m => MONTHS_SHORT[m]), datasets:top5.map((it, i) => ({
+      label:it.name.length > 40 ? it.name.slice(0, 38) + "…" : it.name, data:D.months.map(m => it.m[m]),
+      borderColor:cols[i], backgroundColor:cols[i], borderWidth:2.6, pointRadius:3.5, tension:.25, spanGaps:true,
+      segment:lastPartial ? {borderDash:c => c.p1DataIndex === D.months.length - 1 ? [6, 4] : undefined} : undefined}))},
+    options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false},
+      plugins:{legend:{position:"bottom", labels:{boxWidth:12, font:{size:11}}}, tooltip:{callbacks:{label:c => ` ${c.dataset.label}: ${inbInt(c.parsed.y || 0)}`}}},
+      scales:{x:{grid:{display:false}, ticks:{font:{weight:"600"}}}, y:{beginAtZero:true, ticks:{callback:v => inbInt(v)}, grid:{color:"#EEF3F0"}}}}}));
+}
+function topLoadSheet(name){
+  const ws = TOP_ST.wb.Sheets[name];
+  TOP_ST.data = topParse(ws, name); TOP_ST.sheet = name; TOP_ST.sel = "total";
+  topFillSel();
+}
+$("topFile").onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const wb = XLSX.read(await f.arrayBuffer(), {type: "array"});
+    const sheets = wb.SheetNames.filter(n => /10\s*top/i.test(n));
+    if(!sheets.length) throw new Error('Sheet "Data 10 Top Informasi" tidak ditemukan. Pastikan file yang diunggah adalah Data Report Inbound.');
+    TOP_ST.wb = wb; TOP_ST.sheets = sheets; TOP_ST.fname = f.name;
+    topLoadSheet(sheets.find(n => /informasi/i.test(n)) || sheets[0]);
+  }catch(err){ alert(f.name + ": " + err.message); }
+  renderTop10();
+};
+$("topSheet").onchange = e => { try{ topLoadSheet(e.target.value); }catch(err){ alert(err.message); } renderTop10(); };
+$("topMonth").onchange = e => { TOP_ST.sel = e.target.value === "total" ? "total" : +e.target.value; renderTop10(); };
 
 /* ============================================================================
    MODULE 3: OUTBOUND / PRODUCTION REPORT
@@ -3457,8 +3701,8 @@ $("csoDl").onclick = async () => {
 </div></div>
 <script>
 (function(){
-const SLOTS={inbFile:"Inbound",digRekap:"Digital - Rekapan (MASTER)",...Object.fromEntries(["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map((n,i)=>["outFileAgent"+(i+1),"Outbound - Agent "+n])),outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
-const DROPS={inbDrop:"inbFile",digRekapDrop:"digRekap",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
+const SLOTS={inbFile:"Inbound",topFile:"Inbound - Top 10 Pengaduan",digRekap:"Digital - Rekapan (MASTER)",...Object.fromEntries(["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map((n,i)=>["outFileAgent"+(i+1),"Outbound - Agent "+n])),outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
+const DROPS={inbDrop:"inbFile",topDrop:"topFile",digRekapDrop:"digRekap",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
 const $=id=>document.getElementById(id);
 let cur={}, restoring=false, bypass=false, redo=false, tT;
 let dirty=new Set(), pubTimer=null, pubBusy=false, pubAgain=false;
@@ -3765,18 +4009,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .cso-rk{gap:.45rem;font-size:.78rem}
 
   /* Digital Channel */
-  #digContent .kpis{grid-template-columns:1fr 1fr;gap:8px}
-  #digContent .kpi{padding:9px 10px;gap:9px;min-height:78px}
-  #digContent .kic{flex:0 0 38px;height:38px;font-size:17px}
-  #digContent .kl{font-size:11.5px}
-  #digContent .kv{font-size:19px}
-  #digContent .ph{font-size:14px;padding:8px 12px}
-  #digContent .pb{height:auto!important}
-  #digContent .pb>.fill{height:270px;flex:none}
-  #digContent .flexrow{flex-direction:column;height:auto;align-items:stretch}
-  #digContent .flexrow>.fill{height:260px;flex:none;width:100%}
-  #digContent .legend{flex:none;width:100%}
-  #digContent .metric .mv{font-size:22px}
+  #digContent .kpis,#topContent .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  #digContent .kpi,#topContent .kpi{padding:9px 10px;gap:9px;min-height:78px}
+  #digContent .kic,#topContent .kic{flex:0 0 38px;height:38px;font-size:17px}
+  #digContent .kl,#topContent .kl{font-size:11.5px}
+  #digContent .kv,#topContent .kv{font-size:19px}
+  #digContent .ph,#topContent .ph{font-size:14px;padding:8px 12px}
+  #digContent .pb,#topContent .pb{height:auto!important}
+  #digContent .pb>.fill,#topContent .pb>.fill{height:270px;flex:none}
+  #digContent .flexrow,#topContent .flexrow{flex-direction:column;height:auto;align-items:stretch}
+  #digContent .flexrow>.fill,#topContent .flexrow>.fill{height:260px;flex:none;width:100%}
+  #digContent .legend,#topContent .legend{flex:none;width:100%}
+  #digContent .metric .mv,#topContent .metric .mv{font-size:22px}
   .nods{gap:6px}
   .nod .np{font-size:19px}
   .nod .nc{font-size:10px}
