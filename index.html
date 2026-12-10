@@ -1407,7 +1407,7 @@ function handleInbFile(file){
       ["inbD1","inbD2"].forEach(i => { const el = $(i); el.disabled = false; el.min = ds[0]; el.max = ds[ds.length-1]; });
       $("inbD1").value = ds[0]; $("inbD2").value = ds[ds.length-1];
       inbFillMonths();
-      $("inbHint").textContent = `Data tersedia ${inbFmtRange(ds[0], ds[ds.length-1])}.` + (INB_NOTE ? " " + INB_NOTE : "");
+      $("inbHint").textContent = "";
       $("inbWelcome").hidden = true;
       renderInbound();
     }catch(err){
