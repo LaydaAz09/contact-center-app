@@ -780,6 +780,12 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
             <div class="field"><label for="inbD1">Dari tanggal</label><input type="date" id="inbD1" disabled></div>
             <div class="field"><label for="inbD2">Sampai tanggal</label><input type="date" id="inbD2" disabled></div>
           </div>
+          <div class="sem-bar">
+            <select id="inbSem" hidden disabled><option value="all">All</option><option value="1">1</option><option value="2">2</option></select>
+            <button type="button" data-sem="all" class="on" disabled>All Semester</button>
+            <button type="button" data-sem="1" disabled>Semester 1</button>
+            <button type="button" data-sem="2" disabled>Semester 2</button>
+          </div>
           <div style="font-size:.78rem;color:var(--muted)" id="inbHint">Rentang tanggal aktif otomatis setelah file diunggah.</div>
         </div>
       </div>
@@ -790,6 +796,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 
     <div id="inbDash" hidden>
       <div class="kpis-inb" id="inbKpis"></div>
+      <div class="card" id="inbReason" hidden></div>
       <div class="cols-2">
         <div class="card">
           <div class="sec"><span id="icInbCal"></span><span id="inbTDaily">Daily Performance</span></div>
@@ -1331,8 +1338,16 @@ function mkInbChart(id, cfg){
   };
   inbCharts[id] = new Chart($(id), cfg);
 }
+const INB_REASON = {
+  "1": ["Masa transisi setelah pemisahan (spin-off) dari BTN Syariah", "Keterbatasan infrastruktur, khususnya pada lisensi telepon (telephony)", "Keterbatasan jumlah Sumber Daya Insani (SDI)"],
+  "2": ["Penambahan jumlah Sumber Daya Insani (SDI)", "Penyempurnaan pengaturan schedule petugas"]
+};
 function renderInbound(){
   if(!INB_DATA) return;
+  const sem = $("inbSem").value, box = $("inbReason");
+  box.hidden = !INB_REASON[sem];
+  box.innerHTML = INB_REASON[sem] ? `<div class="sec">Faktor yang Memengaruhi Kinerja Semester ${sem}</div><div class="rs-grid">${INB_REASON[sem].map((t,i) => `<div class="rs-item"><b>${i+1}</b><span>${t}</span></div>`).join("")}</div>` : "";
+  document.querySelectorAll(".sem-bar button").forEach(x => { x.disabled = false; x.classList.toggle("on", x.dataset.sem === sem); });
   const a = $("inbD1").value, b = $("inbD2").value;
   const lo = a < b ? a : b, hi = a < b ? b : a;
   const view = INB_DATA.filter(r => r.d >= lo && r.d <= hi);
@@ -1469,8 +1484,21 @@ function inbDetectMode(){
   }
   return "custom";
 }
+document.querySelectorAll(".sem-bar button").forEach(x => x.onclick = () => { $("inbSem").value = x.dataset.sem; $("inbSem").onchange(); });
+$("inbSem").onchange = () => {
+  if(!INB_DATA) return;
+  const v = $("inbSem").value, ds = INB_DATA.map(r => r.d).sort(), y = ds[ds.length-1].slice(0,4);
+  let a = ds[0], b = ds[ds.length-1];
+  if(v === "1"){ a = y + "-01-01"; b = y + "-06-30"; }
+  if(v === "2"){ a = y + "-07-01"; b = y + "-12-31"; }
+  $("inbD1").value = a < ds[0] ? ds[0] : a;
+  $("inbD2").value = b > ds[ds.length-1] ? ds[ds.length-1] : b;
+  $("inbMonth").value = "all";
+  renderInbound();
+};
 $("inbMonth").onchange = () => {
   if(!INB_DATA) return;
+  $("inbSem").value = "all";
   const v = $("inbMonth").value, ds = INB_DATA.map(r => r.d).sort();
   if(v === "all"){ $("inbD1").value = ds[0]; $("inbD2").value = ds[ds.length-1]; }
   else if(v !== "custom"){ const [x,y] = inbMonthBounds(v); $("inbD1").value = x; $("inbD2").value = y; }
@@ -1488,6 +1516,7 @@ function handleInbFile(file){
       ["inbD1","inbD2"].forEach(i => { const el = $(i); el.disabled = false; el.min = ds[0]; el.max = ds[ds.length-1]; });
       $("inbD1").value = ds[0]; $("inbD2").value = ds[ds.length-1];
       inbFillMonths();
+      $("inbSem").value = "all"; $("inbSem").disabled = false;
       $("inbHint").textContent = "";
       $("inbWelcome").hidden = true;
       renderInbound();
@@ -1499,7 +1528,7 @@ function handleInbFile(file){
   rd.readAsArrayBuffer(file);
 }
 $("inbFile").onchange = e => handleInbFile(e.target.files[0]);
-$("inbD1").onchange = $("inbD2").onchange = () => { if(INB_DATA) $("inbMonth").value = inbDetectMode(); renderInbound(); };
+$("inbD1").onchange = $("inbD2").onchange = () => { $("inbSem").value = "all"; if(INB_DATA) $("inbMonth").value = inbDetectMode(); renderInbound(); };
 
 /* ============================================================================
    MODULE 2: DIGITAL CHANNEL PERFORMANCE (STRUKTUR & LABEL DISAMAKAN)
@@ -4303,5 +4332,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   fit();
 })();
 </script>
+<style>
+.sem-bar{display:flex;gap:4px;padding:4px;margin:.7rem 0 .2rem;background:#E8F4EC;border-radius:12px}
+.sem-bar button{flex:1;border:0;background:transparent;padding:.55rem .5rem;border-radius:9px;font:inherit;font-size:.85rem;font-weight:700;color:#0B5A34;cursor:pointer}
+.sem-bar button.on{background:#0B5A34;color:#fff}
+.sem-bar button:disabled{opacity:.5;cursor:default}
+#inbReason{margin-bottom:1.1rem}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.rs-item{display:flex;align-items:center;gap:.8rem;padding:.9rem 1rem;background:#F3F9F5;border:1px solid #D5E9DC;border-radius:14px;font-weight:600;line-height:1.4}
+.rs-item b{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#0B5A34;color:#fff}
+</style>
 </body>
 </html>
