@@ -497,6 +497,20 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
 #topContent .t10det summary::-webkit-details-marker{display:none}
 #topContent .t10det[open] summary{margin-bottom:6px}
 @media(max-width:680px){#topContent .kpis.k3{grid-template-columns:1fr}}
+#topContent .bdsd{margin-top:3px}
+#topContent .bdsd summary{cursor:pointer;font-size:11.5px;font-weight:700;color:var(--mid);list-style:none}
+#topContent .bdsd summary::-webkit-details-marker{display:none}
+#topContent .bdsl{margin:4px 0 2px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
+#topContent .bdsl li{font-size:12px;font-weight:600;color:#26382d;background:#F3F9F5;border:1px solid #D3E8DA;border-radius:999px;padding:3px 11px}
+#topContent .bdsl li b{color:var(--dark);margin-left:4px}
+#topContent .bdisi{background:#F7FBF9;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+#topContent .bdisi-h{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px}
+#topContent .bdisi-h span{font-weight:500;color:var(--muted);font-size:12px}
+#topContent .bdsl.open li{background:#fff;font-size:12.5px}
+#topContent .bdsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#topContent .bdsel label{font-size:12.5px;font-weight:700;color:var(--muted)}
+#topContent .bdsel select{font:inherit;font-weight:700;font-size:13.5px;color:var(--dark);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;min-width:280px;max-width:100%}
+#topContent .bdsl.open li{font-size:13px;padding:5px 13px}
 #topContent .t10sub{font-size:13px;font-weight:700;color:#8a5a00;margin:0 0 6px;line-height:1.25}
 #topContent .t10cap{font-size:12.5px;color:#33483c;margin-top:8px;padding:7px 10px;background:#F3F9F5;border-radius:8px}
 .view-section{display:none}
@@ -813,6 +827,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
             <div class="field"><label for="topSheet">Sheet Data</label><select id="topSheet" disabled><option>-</option></select></div>
             <div class="field"><label for="topFrom">Dari bulan</label><select id="topFrom" disabled><option>-</option></select></div>
             <div class="field"><label for="topTo">Sampai bulan</label><select id="topTo" disabled><option>-</option></select></div>
+            <div class="field" style="flex:2;min-width:240px"><label for="bdSel">Kategori Breakdown</label><select id="bdSel" disabled><option>-</option></select></div>
           </div>
         </div>
       </div>
@@ -1951,8 +1966,9 @@ $("digRekap").onchange = digHandle;
 /* ============================================================================
    INBOUND VOICE - SUB: TOP 10 PENGADUAN  (sheet "Data 10 Top ...", diunggah langsung di sub-menu ini)
    ============================================================================ */
-let topCharts = [];
-const topKill = () => { topCharts.forEach(c => c.destroy()); topCharts = []; };
+let topCharts = [], bdCharts = [];
+const bdKill = () => { bdCharts.forEach(c => c.destroy()); bdCharts = []; };
+const topKill = () => { topCharts.forEach(c => c.destroy()); topCharts = []; bdKill(); };
 let INB_SUB = "dash";
 const INB_HERO_DEFAULT = $("inbHeroSub").textContent;
 function inbSub(k){
@@ -1961,7 +1977,7 @@ function inbSub(k){
   document.querySelectorAll("#inbSubs .subtab").forEach(b => b.classList.toggle("on", b.dataset.k === k));
   if(t) renderTop10(); else { topKill(); if(INB_DATA) renderInbound(); else { $("inbHeroSub").textContent = INB_HERO_DEFAULT; $("inbPeriodBox").hidden = true; } }
 }
-const TOP_ST = {fname:"", wb:null, sheets:[], sheet:"", data:null, from:0, to:0};
+const TOP_ST = {fname:"", wb:null, sheets:[], sheet:"", data:null, from:0, to:0, bd:0, tot:null};
 const TOP_MAP = {jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
 const TOP_COL = ["#0B5A34","#F2B83B","#2D9CF0","#D93025","#8E5BD6","#17A589","#E67E22","#5D6D7E","#C2185B","#8D6E63"];
 function topPick(v){ TOP_ST.from = TOP_ST.to = +v; $("topFrom").value = $("topTo").value = String(v); renderTop10(); }
@@ -2009,7 +2025,42 @@ function topParse(ws, sheetName){
   const months = [];
   for(let m = 0; m < 12; m++) if(items.some(i => i.m[m] > 0) || (block && block.month === m && block.items.length)) months.push(m);
   if(!months.length) throw new Error(`Sheet "${sheetName}" belum berisi angka per bulan.`);
-  return {items, block, note, upd: dm ? dm[1] : "", months};
+  return {items, block, note, upd: dm ? dm[1] : "", months, bd: topParseBD(rows, items)};
+}
+/* Blok "Breakdown tiket": nama sub-kategori = kolom bulan pertama (Januari); angka tiap bulan diambil dari BARIS yang sama, nama di bulan lain diabaikan, kosong = 0 */
+function topParseBD(rows, parents){
+  const g = (r,c) => (rows[r] && rows[r][c] != null) ? rows[r][c] : null;
+  let t = -1; for(let r = 0; r < rows.length; r++) if(/^breakdown/i.test(topTxt(g(r,0)))){ t = r; break; }
+  if(t < 0) return null;
+  let mr = -1, cols = [];
+  for(let r = t; r < Math.min(rows.length, t + 4) && mr < 0; r++){
+    const cs = []; (rows[r] || []).forEach((v,c) => { const m = topMonthOf(v); if(m !== undefined) cs.push([c, m]); });
+    if(cs.length >= 2){ mr = r; cols = cs; }
+  }
+  if(mr < 0) return null;
+  const isHdr = r => cols.some(([c]) => /^jumlah$/i.test(topTxt(g(r, c+1))));
+  const groups = []; let cur = null;
+  for(let r = mr + 1; r < rows.length; r++){
+    if(isHdr(r)){
+      const cnt = new Map(); cols.forEach(([c]) => { const n = topTxt(g(r,c)); if(n) cnt.set(n, (cnt.get(n) || 0) + 1); });
+      const name = [...cnt].sort((a,b) => b[1] - a[1])[0]; if(!name){ cur = null; continue; }
+      cur = {name: name[0], items: [], fm: 99}; groups.push(cur); continue;
+    }
+    if(!cur) continue;
+    let nm = "", any = false; const m = Array(12).fill(null);
+    cols.forEach(([c, mi]) => {
+      const n = topTxt(g(r,c)), v = topNum(g(r, c+1));
+      if(n){ if(!nm) nm = n; cur.fm = Math.min(cur.fm, mi); }
+      if(v != null){ m[mi] = v; any = true; }
+    });
+    if(!nm && !any) continue;
+    cur.items.push({name: nm || "Lainnya (tanpa nama)", m, total: m.reduce((a,b) => a + (b || 0), 0)});
+  }
+  const norm = s => topKey(s).replace(/[^a-z0-9]/g, "");
+  const out = groups.filter(gr => gr.items.length).map(gr => ({
+    name: gr.name, items: gr.items, latest: {m: gr.fm === 99 ? 0 : gr.fm, names: gr.items.map(i => i.name)},
+    parent: parents.find(p => norm(p.name) === norm(gr.name)) || null}));
+  return out.length ? out : null;
 }
 function topRank(D, a, b){
   if(a === b && D.block && D.block.month === a && D.block.items.length)
@@ -2020,6 +2071,11 @@ function topRank(D, a, b){
 const topMonthSum = (D, m) => (D.block && D.block.month === m && D.block.items.length) ? D.block.items.reduce((s,b) => s + b.v, 0) : D.items.reduce((s,i) => s + (i.m[m] || 0), 0);
 const topPartial = (D, m) => !!(D.block && D.block.month === m && m === D.months[D.months.length-1] && D.upd);
 
+/* Label total mengikuti sheet yang dipilih; angka total = jumlah tabel di sheet itu sendiri */
+function topMainTotals(wb, sheetName){
+  const k = topKey(sheetName);
+  return {label: /komplain|complaint|pengaduan/.test(k) ? "Komplain" : /informasi/.test(k) ? "Informasi" : /request|permintaan/.test(k) ? "Request" : "Seluruh Kategori"};
+}
 function topFillSel(){
   const D = TOP_ST.data;
   $("topSheet").innerHTML = TOP_ST.sheets.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
@@ -2028,6 +2084,9 @@ function topFillSel(){
   $("topFrom").innerHTML = opts; $("topTo").innerHTML = opts;
   $("topFrom").value = String(TOP_ST.from); $("topTo").value = String(TOP_ST.to);
   $("topFrom").disabled = $("topTo").disabled = false;
+  const G = D.bd ? D.bd.filter(g => g.items.length) : [];
+  $("bdSel").innerHTML = G.length ? G.map((g, i) => `<option value="${i}">${esc(g.name)}</option>`).join("") : "<option>-</option>";
+  $("bdSel").value = String(TOP_ST.bd); $("bdSel").disabled = !G.length;
 }
 function topHero(){
   const D = TOP_ST.data;
@@ -2071,21 +2130,25 @@ function renderTop10(){
   const a = TOP_ST.from, b = TOP_ST.to, single = a === b, last = D.months[D.months.length-1];
   const list = topRank(D, a, b), sum = list.reduce((s,x) => s + x.v, 0), vmax = list[0] ? list[0].v : 1;
   const per = single ? MONTHS_ID[a] : `${MONTHS_ID[a]} – ${MONTHS_ID[b]}`;
-  const pctOf = v => sum ? v / sum * 100 : 0;
   const msum = D.months.map(m => topMonthSum(D, m));
+  const T = TOP_ST.tot, allSum = sum, useAll = !!T;
+  const base = sum, baseLbl = "total pengaduan " + (T ? T.label : "");
+  const pctOf = v => base ? v / base * 100 : 0;
+  const mv = i => msum[i];
 
   const kpiCard = (ic, l, v, sub, vs) => `<div class="kpi"><div class="kic">${ic}</div><div><div class="kl">${l}</div><div class="kv"${vs ? ` style="font-size:${vs}px"` : ""}>${v}</div><div class="ks">${sub || ""}</div></div></div>`;
   let k3;
-  if(!single){ const n = D.months.filter(m => m >= a && m <= b).length; k3 = kpiCard("📊", "Rata-rata per Bulan", inbInt(sum / n), `${n} bulan · dari Top 10`); }
+  if(!single){ const n = D.months.filter(m => m >= a && m <= b).length; k3 = kpiCard("📊", "Rata-rata per Bulan", inbInt(base / n), `${n} bulan · ${useAll ? "total pengaduan " + esc(T.label) : "dari Top 10"}`); }
   else {
-    const pos = D.months.indexOf(a), prev = pos > 0 ? msum[pos-1] : null, cur = msum[pos];
+    const pos = D.months.indexOf(a), prev = pos > 0 ? mv(pos-1) : null, cur = mv(pos);
     k3 = prev ? kpiCard(cur >= prev ? "📈" : "📉", "vs Bulan Lalu", `${cur >= prev ? "+" : "−"}${topPct(Math.abs(cur - prev) / prev * 100)}`, `${MONTHS_SHORT[D.months[pos-1]]}: ${inbInt(prev)}${topPartial(D, a) ? " · data parsial" : ""}`)
                 : kpiCard("📈", "vs Bulan Lalu", "-", "Bulan pertama data");
   }
   const showPartial = D.upd && D.block && D.block.month === last && b === last;
   const partialNote = showPartial ? `<div class="t10note">⚠ Data ${MONTHS_ID[last]} masih berjalan (${esc(D.note || "update s/d " + D.upd)}), angkanya bisa bertambah.</div>` : "";
-  const offNote = !(single && D.block && D.block.month === a && D.block.items.length) ? `<div class="t10foot">Peringkat dihitung di antara 10 kategori pada sheet, bukan seluruh kategori pengaduan.</div>` : "";
+  const offNote = !(single && D.block && D.block.month === a && D.block.items.length) ? `<div class="t10foot">${useAll ? "Persentase dihitung terhadap total pengaduan " + esc(T.label) + " pada sheet ini." : "Peringkat dihitung di antara 10 kategori pada sheet, bukan seluruh kategori pengaduan."}</div>` : "";
 
+  const mismatchNote = "";
   const rowsHtml = list.map((x, i) => `<div class="t10r"><div class="t10n">${i+1}</div><div><div class="t10t">${esc(x.name)}</div><div class="t10b"><div class="t10bar ${i === 0 ? "first" : ""}" style="width:${Math.max(x.v / vmax * 70, .8)}%"></div><span class="t10v">${inbInt(x.v)}</span><span class="t10p">${topPct(pctOf(x.v))}</span></div></div></div>`).join("");
 
   const byTot = [...D.items].sort((a,b) => b.total - a.total);
@@ -2097,10 +2160,10 @@ function renderTop10(){
   }).join("");
   const totRow = `<tr class="total"><td></td><td class="l">Total Top 10</td>${msum.map(v => `<td class="r">${inbInt(v)}</td>`).join("")}<td class="r">${inbInt(byTot.reduce((s,i) => s + i.total, 0))}</td></tr>`;
 
-  out.innerHTML = partialNote + `
+  out.innerHTML = partialNote + mismatchNote + `
     <div class="kpis k3">
-      ${kpiCard("🏆", "Total Top 10 — " + esc(per), inbInt(sum), "kasus")}
-      ${kpiCard("🥇", "Peringkat 1", esc(list[0].name), `${inbInt(list[0].v)} kasus · ${topPct(pctOf(list[0].v))} dari Top 10`, 14)}
+      ${useAll ? kpiCard("🏆", "Total Pengaduan " + esc(T.label) + " " + esc(per), inbInt(allSum), "kasus") : kpiCard("🏆", "Total Top 10 — " + esc(per), inbInt(sum), "kasus")}
+      ${kpiCard("🥇", "Peringkat 1", esc(list[0].name), `${inbInt(list[0].v)} kasus · ${topPct(pctOf(list[0].v))} dari ${baseLbl}`, 14)}
       ${k3}
     </div>
     <div class="row r2">
@@ -2113,8 +2176,10 @@ function renderTop10(){
     <details class="t10det"><summary>📋 Lihat tabel rincian Top 10 per bulan</summary>
       <div class="tw"><table><thead><tr><th>No</th><th class="l">Deskripsi</th>${mHead}<th class="r">Total</th></tr></thead><tbody>${tbl}${totRow}</tbody></table></div>
     </details>
+    <div id="bdBox"></div>
     <div class="noprint" style="margin-top:12px"><button class="btn ghost" onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>`;
 
+  renderBD();
   topBarChart("cTopMonth", D, msum, "#A9D9B9", "#8FC9A3", "#17844C");
   const top5 = byTot.slice(0, 5), cols = ["#0B5A34", "#E3A322", "#2D9CF0", "#D93025", "#8E5BD6"], lastPartial = topPartial(D, last);
   topCharts.push(new Chart($("cTopItem"), {type:"line",
@@ -2126,9 +2191,62 @@ function renderTop10(){
       plugins:{legend:{position:"bottom", labels:{boxWidth:12, font:{size:11}}}, tooltip:{callbacks:{label:c => ` ${c.dataset.label}: ${inbInt(c.parsed.y || 0)}`}}},
       scales:{x:{grid:{display:false}, ticks:{font:{weight:"600"}}}, y:{beginAtZero:true, ticks:{callback:v => inbInt(v)}, grid:{color:"#EEF3F0"}}}}}));
 }
+const bdNorm = s => topKey(s).replace(/[^a-z0-9]/g, "");
+const bdFor = name => TOP_ST.data && TOP_ST.data.bd ? TOP_ST.data.bd.find(g => bdNorm(g.name) === bdNorm(name)) : null;
+function bdSubs(gr){   // sub-kategori (urut seperti di Excel) + jumlah pada rentang bulan terpilih; kosong = 0
+  const a = TOP_ST.from, b = TOP_ST.to;
+  return gr.items.map((it, i) => ({name: it.name, i, v: it.m.reduce((t, v, m) => t + (v && m >= a && m <= b ? v : 0), 0)}));
+}
+const bdSubHtml = (gr, cls) => { const L = bdSubs(gr); return L.length ? `<ul class="${cls}">${L.map(x => `<li>${esc(x.name)}<b>${inbInt(x.v)}</b></li>`).join("")}</ul>` : ""; };
+function bdPick(i){ TOP_ST.bd = i; renderBD(); }
+const BD_COL = ["#0B5A34", "#F2B83B", "#2D9CF0", "#E5533D", "#8E5BD6", "#17A589", "#E8833A", "#C2185B", "#5D6D7E", "#B6C2BB"];
+const bdTotals = {id: "bdTotals", afterDatasetsDraw(ch){
+  const x = ch.ctx; x.save(); x.font = "800 11.5px Inter,system-ui,sans-serif"; x.fillStyle = "#26382d"; x.textAlign = "center";
+  (ch.data.labels || []).forEach((_, i) => { let tot = 0, y = null;
+    ch.data.datasets.forEach((d, k) => { const v = d.data[i] || 0; tot += v; if(v){ const bar = ch.getDatasetMeta(k).data[i]; if(bar && (y == null || bar.y < y)) y = bar.y; } });
+    if(tot) x.fillText(inbInt(tot), ch.getDatasetMeta(0).data[i].x, y - 6); });
+  x.restore(); }};
+function renderBD(){
+  bdKill();
+  const D = TOP_ST.data, box = $("bdBox"); if(!box) return;
+  const G = D && D.bd ? D.bd.filter(g => g.items.length) : [];
+  if(!G.length){ box.innerHTML = ""; return; }
+  if(TOP_ST.bd >= G.length) TOP_ST.bd = 0;
+  $("bdSel").value = String(TOP_ST.bd);
+  const gr = G[TOP_ST.bd], a = TOP_ST.from, b = TOP_ST.to, inR = m => m >= a && m <= b;
+  const per = a === b ? MONTHS_ID[a] : `${MONTHS_ID[a]} – ${MONTHS_ID[b]}`;
+  const am = []; for(let m = 0; m < 12; m++) if(G.some(g => g.items.some(i => i.m[m] != null))) am.push(m);   // bulan yang sudah terisi di sheet
+  const list = bdSubs(gr).sort((p, q) => q.v - p.v), sum = list.reduce((t, x) => t + x.v, 0), vmax = Math.max(1, list[0].v);
+  const pct = v => sum ? topPct(v / sum * 100) : "0,0%";
+  const rows = list.map((x, i) => `<div class="t10r"><div class="t10n">${i+1}</div><div><div class="t10t"><span class="t10dot" style="background:${BD_COL[Math.min(x.i, 9)]}"></span>${esc(x.name)}</div><div class="t10b"><div class="t10bar ${i === 0 && x.v ? "first" : ""}" style="${x.i < 9 ? "background:" + BD_COL[x.i] + ";" : ""}width:${Math.max(x.v / vmax * 70, .8)}%"></div><span class="t10v">${inbInt(x.v)}</span><span class="t10p">${pct(x.v)}</span></div></div></div>`).join("");
+  const mTot = am.map(m => gr.items.reduce((t, it) => t + (it.m[m] || 0), 0));
+  const trs = gr.items.map((it, i) => { const rmax = Math.max(1, ...am.map(m => it.m[m] || 0));
+    return `<tr><td>${i+1}</td><td class="l t10d">${esc(it.name)}</td>${am.map(m => { const v = it.m[m] || 0; return `<td class="r" style="${v ? `background:rgba(23,132,76,${(.04 + .5 * v / rmax).toFixed(2)})` : ""}${inR(m) ? ";font-weight:800" : ""}">${inbInt(v)}</td>`; }).join("")}<td class="r"><b>${inbInt(it.total)}</b></td></tr>`; }).join("");
+  box.innerHTML = `<div class="panel" style="margin-top:12px"><div class="ph">🔎 Breakdown Sub-kategori — ${esc(gr.name)}</div><div class="pb">
+    <div class="bdisi-h">${gr.items.length} sub-kategori <span>· penamaan ${MONTHS_ID[gr.latest.m]} · kosong dihitung 0 · total ${inbInt(sum)} tiket (${esc(per)})</span></div>
+    <div class="row r2">
+      <div class="panel"><div class="ph">🏆 Ranking Sub-kategori — ${esc(per)}</div><div class="pb"><div class="t10">${rows}</div></div></div>
+      <div class="panel"><div class="ph">📊 Tren per Bulan</div><div class="pb" style="flex:1"><div style="flex:1;min-height:430px;position:relative"><canvas id="cBdMonth" style="position:absolute;left:0;top:0"></canvas></div></div></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>No</th><th class="l">Sub-kategori</th>${am.map(m => `<th class="r ${inR(m) ? "t10sel" : ""}">${MONTHS_SHORT[m]}</th>`).join("")}<th class="r">Total</th></tr></thead>
+      <tbody>${trs}<tr class="total"><td></td><td class="l">Total</td>${mTot.map(v => `<td class="r">${inbInt(v)}</td>`).join("")}<td class="r">${inbInt(mTot.reduce((x, y) => x + y, 0))}</td></tr></tbody></table></div>
+  </div></div>`;
+  const top = gr.items.slice(0, 9), rest = gr.items.slice(9);
+  const paint = col => c => inR(am[c.dataIndex]) ? col : col + "80";
+  const mk = (label, data, col) => ({label, data, backgroundColor: paint(col), borderRadius: 3, borderSkipped: false, maxBarThickness: 46, borderColor: "#fff", borderWidth: 1});
+  const ds = top.map((it, i) => mk(it.name, am.map(m => it.m[m] || 0), BD_COL[i]));
+  if(rest.length) ds.push(mk("Lainnya", am.map(m => rest.reduce((t, it) => t + (it.m[m] || 0), 0)), BD_COL[9]));
+  bdCharts.push(new Chart($("cBdMonth"), {type: "bar", plugins: [bdTotals],
+    data: {labels: am.map(m => MONTHS_SHORT[m]), datasets: ds},
+    options: {maintainAspectRatio: false, layout: {padding: {top: 22}}, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {display: false}, tooltip: {backgroundColor: "#14291D", padding: 10, itemSort: (p, q) => q.parsed.y - p.parsed.y,
+        callbacks: {label: c => c.parsed.y ? ` ${c.dataset.label}: ${inbInt(c.parsed.y)}` : null, footer: it => "Total: " + inbInt(it.reduce((t, x) => t + x.parsed.y, 0))}}},
+      scales: {x: {stacked: true, grid: {display: false}, border: {display: false}, ticks: {font: {weight: "700"}}},
+        y: {stacked: true, beginAtZero: true, grace: "6%", border: {display: false}, ticks: {callback: v => inbInt(v), color: "#637D6D"}, grid: {color: "#EEF3F0"}}}}}));
+}
 function topLoadSheet(name){
   const ws = TOP_ST.wb.Sheets[name];
-  TOP_ST.data = topParse(ws, name); TOP_ST.sheet = name; TOP_ST.from = TOP_ST.data.months[0]; TOP_ST.to = TOP_ST.data.months[TOP_ST.data.months.length-1];
+  TOP_ST.data = topParse(ws, name); TOP_ST.sheet = name; TOP_ST.bd = 0; try{ TOP_ST.tot = topMainTotals(TOP_ST.wb, name); }catch(e){ TOP_ST.tot = null; } TOP_ST.from = TOP_ST.data.months[0]; TOP_ST.to = TOP_ST.data.months[TOP_ST.data.months.length-1];
   topFillSel();
 }
 $("topFile").onchange = async e => {
@@ -2142,6 +2260,7 @@ $("topFile").onchange = async e => {
   }catch(err){ alert(f.name + ": " + err.message); }
   renderTop10();
 };
+$("bdSel").onchange = e => { TOP_ST.bd = +e.target.value; renderBD(); };
 $("topSheet").onchange = e => { try{ topLoadSheet(e.target.value); }catch(err){ alert(err.message); } renderTop10(); };
 $("topFrom").onchange = e => { TOP_ST.from = +e.target.value; if(TOP_ST.to < TOP_ST.from){ TOP_ST.to = TOP_ST.from; $("topTo").value = String(TOP_ST.to); } renderTop10(); };
 $("topTo").onchange = e => { TOP_ST.to = +e.target.value; if(TOP_ST.from > TOP_ST.to){ TOP_ST.from = TOP_ST.to; $("topFrom").value = String(TOP_ST.from); } renderTop10(); };
