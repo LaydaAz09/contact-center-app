@@ -918,6 +918,11 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
             <span class="ic" id="icOutUp3"></span>
             <span><b id="outNameCamp">File CAMPAIGN PRODUCTION REPORT (.xls / .xlsx)</b><span>Report produksi per campaign, dibaca otomatis</span></span>
           </label>
+          <label class="drop" id="outDropRev">
+            <input type="file" id="outFileRev" accept=".xls,.xlsx">
+            <span class="ic">💰</span>
+            <span><b id="outNameRev">File AMOUNT &amp; REVENUE (.xls / .xlsx)</b><span>Amount dan revenue per campaign</span></span>
+          </label>
         </div>
         <div class="ctrl-box">
           <div class="ctrl-row" style="margin-top:.25rem">
@@ -2663,6 +2668,44 @@ function outPerfInit(subs, p){
   draw();
 }
 
+let OUT_REV = null;
+const outRp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+function parseOutRev(rows){
+  const up = v => String(v ?? '').trim().toUpperCase();
+  const find = t => { for(let i = 0; i < rows.length; i++){ const j = rows[i].findIndex(v => up(v) === t); if(j >= 0) return [i, j]; } throw new Error('kolom ' + t + ' tidak ditemukan'); };
+  const [, cc] = find('CAMPAIGN'), [ai, aj] = find('AMOUNT'), [, rj] = find('REVENUE');
+  const sub = rows[ai+1] || [], tot = from => { const j = sub.findIndex((v,k) => k >= from && up(v) === 'TOTAL'); if(j < 0) throw new Error('kolom Total tidak ditemukan'); return j; };
+  const at = tot(aj), rt = tot(rj), num = v => typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^0-9-]/g,'')) || 0;
+  const col = t => { for(const row of rows.slice(0, ai+2)){ const j = row.findIndex(v => up(v).replace(/\s/g,'') === t); if(j >= 0) return j; } throw new Error('kolom ' + t + ' tidak ditemukan'); };
+  const st = ['CHAGREED','SEDANGPROSES','SLIKPASSED','SLIKNOTPASSED','PENGUMPULANBERKAS','PROSESANALISA','SP3','CANCELCUSTOMER','DONE/APPROVE'].map(col);
+  const cell = v => String(v ?? '').trim() === '' || String(v).trim() === '-' ? null : num(v);
+  const span = (a, b) => Array.from({length:b - a + 1}, (_,k) => a + k);
+  const out = rows.slice(ai+2).filter(r => up(r[cc]) && !up(r[cc]).includes('TOTAL')).map(r => ({c:String(r[cc]).trim(), a:num(r[at]), r:num(r[rt]), st:st.map(j => cell(r[j])), am:span(aj,at).map(j => cell(r[j])), rm:span(rj,rt).map(j => cell(r[j]))}));
+  out.am = span(aj,at).map(j => String(sub[j]).trim()); out.rm = span(rj,rt).map(j => String(sub[j]).trim());
+  return out;
+}
+const outRevSum = k => OUT_REV.reduce((n,x) => n + x[k], 0);
+function outRevCard(){
+  if(!OUT_REV || !OUT_REV.length) return '';
+  const vals = x => [...x.st.slice(0,7), ...x.am, ...x.rm];
+  const all = OUT_REV.map(vals), total = all[0].map((_,i) => all.reduce((n,v) => n + (v[i] || 0), 0));
+  const cuts = [0, 1, 2, 7, 7 + OUT_REV.am.length];
+  const tr = (c, v) => `<tr><td>${c}</td>${v.map((n,i) => `<td${cuts.includes(i) ? ' class="cut"' : ''}>${n === null ? '-' : n.toLocaleString('id-ID')}</td>`).join('')}</tr>`;
+  const th = a => a.map(t => `<th>${esc(t)}</th>`).join('');
+  return `<div class="card"><div class="sec">Detail Campaign, Amount &amp; Revenue</div><div class="rev-wrap"><table class="rev-tbl">
+    <thead><tr><th rowspan="2">Campaign</th><th rowspan="2">CH Agreed</th><th rowspan="2">Sedang Proses</th><th colspan="5" class="grp">Proses Pembiayaan (Refinancing)</th><th colspan="${OUT_REV.am.length}" class="grp">Amount (Rp)</th><th colspan="${OUT_REV.rm.length}" class="grp">Revenue (Rp)</th></tr>
+    <tr>${th(['Slik Passed','Slik Not Passed','Pengumpulan Berkas','Proses Analisa','SP3', ...OUT_REV.am, ...OUT_REV.rm])}</tr></thead>
+    <tbody>${OUT_REV.map((x,i) => tr(esc(x.c), all[i])).join('')}</tbody><tfoot>${tr('TOTAL', total)}</tfoot></table></div></div>`;
+}
+$("outFileRev").addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    OUT_REV = parseOutRev(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:''}));
+    $("outNameRev").textContent = f.name;
+    renderOutbound();
+  }catch(err){ alert('File Amount & Revenue gagal dibaca: ' + err.message); }
+});
 function outRenderMain(){
   const o = $("outBody"), p = outPeriode() || '-';
   $("outPeriodBox").hidden = p === '-';
@@ -2677,7 +2720,7 @@ function outRenderMain(){
       ['Contacted Rate', outFP(t.tr,2), outFI(t.ct)+' contacted', false],
       ['Deal', outFI(t.br), outFI(t.it)+' follow up', true],
       ['Deal Rate', outFP(t.br_,2), 'deal / contacted', true],
-      ['Attempt Ratio', outFR(t.ar), outFI(t.at)+' attempted', false]
+      ['Total Revenue', OUT_REV ? outRp(outRevSum('r')) : '-', OUT_REV ? 'amount ' + outRp(outRevSum('a')) : 'unggah file amount & revenue', false]
     ];
     return `<div class="kpis-auto">${items.map(x => `<div class="kpi${x[3]?' gold':''}"><div class="kb"><div class="kl">${x[0]}</div><div class="kv">${x[1]}</div><div class="kt">${x[2]}</div></div></div>`).join('')}</div>`;
   };
@@ -2730,7 +2773,7 @@ function outRenderMain(){
           <div id="outCh"></div>
         </div>
         ${tabs.map(t => `<div class="card"><div class="sec">${esc(t.name)}</div>${t.note?`<div class="sec-note">${esc(t.note)}</div>`:''}${outTableHtml(H, t.rows.map(rowFmt))}</div>`).join('')}
-        <div class="card"><div class="sec">Rangkuman Semua Program</div>${outTableHtml(['PROGRAM','PERIODE',...OUT_MH.slice(0,6),'DEAL','CONNECTED RATE','CONTACTED RATE','DEAL RATE'], sm.map(r => ({k:r.a==='TOTAL'?'total':'', c:[`<b>${esc(r.a)}</b>`, esc(p), ...OUT_MK.map(k => outFI(r[k])), outFP(r.cr,2), outFP(r.tr,2), outFP(r.br_,2)]})))}</div>`;
+        <div class="card"><div class="sec">Rangkuman Semua Program</div>${outTableHtml(['PROGRAM','PERIODE',...OUT_MH.slice(0,6),'DEAL','CONNECTED RATE','CONTACTED RATE','DEAL RATE'], sm.map(r => ({k:r.a==='TOTAL'?'total':'', c:[`<b>${esc(r.a)}</b>`, esc(p), ...OUT_MK.map(k => outFI(r[k])), outFP(r.cr,2), outFP(r.tr,2), outFP(r.br_,2)]})))}</div>${outRevCard()}`;
 
       const tabsHtml = outTabsHtml();
       if(OUT_S.page === 'perf'){
@@ -2776,7 +2819,7 @@ function outRenderMain(){
           </div>
           <div id="outCh"></div>
         </div>
-        <div class="card"><div class="sec">Rangkuman per Program</div>${outTableHtml(H, rows.map(r => r.k==='group' ? {k:'group', c:[esc(r.a), esc(p), ...Array(11).fill('')]} : {k:r.k==='total'?'total':'', c:[`<b>${esc(r.a)}</b>`, esc(p), ...OUT_MK.map(k => outFD(r[k])), outFP(r.cr,1), outFP(r.tr,1), outFP(r.br_,1), outFR(r.ar)]}))}</div>`;
+        <div class="card"><div class="sec">Rangkuman per Program</div>${outTableHtml(H, rows.map(r => r.k==='group' ? {k:'group', c:[esc(r.a), esc(p), ...Array(11).fill('')]} : {k:r.k==='total'?'total':'', c:[`<b>${esc(r.a)}</b>`, esc(p), ...OUT_MK.map(k => outFD(r[k])), outFP(r.cr,1), outFP(r.tr,1), outFP(r.br_,1), outFR(r.ar)]}))}</div>${outRevCard()}`;
 
       const s = $("outCs"), f = () => $("outCh").innerHTML = outChartsHtml(chartSubs[s.value]); s.onchange = f; f();
       $("outDl").onclick = () => {
@@ -3934,8 +3977,8 @@ $("csoDl").onclick = async () => {
 </div></div>
 <script>
 (function(){
-const SLOTS={inbFile:"Inbound",topFile:"Inbound - Top 10 Pengaduan",digRekap:"Digital - Rekapan (MASTER)",...Object.fromEntries(["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map((n,i)=>["outFileAgent"+(i+1),"Outbound - Agent "+n])),outFileCamp:"Outbound - Campaign Production Report",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
-const DROPS={inbDrop:"inbFile",topDrop:"topFile",digRekapDrop:"digRekap",outDropCamp:"outFileCamp",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
+const SLOTS={inbFile:"Inbound",topFile:"Inbound - Top 10 Pengaduan",digRekap:"Digital - Rekapan (MASTER)",...Object.fromEntries(["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].map((n,i)=>["outFileAgent"+(i+1),"Outbound - Agent "+n])),outFileCamp:"Outbound - Campaign Production Report",outFileRev:"Outbound - Amount & Revenue",klsFile:"Klasifikasi Case",apvFile:"CSO (Pembukaan Rek & Reject OLOB)",csoFile:"CSO (Top 10 Reject)"};
+const DROPS={inbDrop:"inbFile",topDrop:"topFile",digRekapDrop:"digRekap",outDropCamp:"outFileCamp",outDropRev:"outFileRev",klsDrop:"klsFile",csoDrop:"csoFile",apvDrop:"apvFile"};
 const $=id=>document.getElementById(id);
 let cur={}, restoring=false, bypass=false, redo=false, tT;
 let dirty=new Set(), pubTimer=null, pubBusy=false, pubAgain=false;
@@ -4341,6 +4384,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
 .rs-item{display:flex;align-items:center;gap:.8rem;padding:.9rem 1rem;background:#F3F9F5;border:1px solid #D5E9DC;border-radius:14px;font-weight:600;line-height:1.4}
 .rs-item b{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#0B5A34;color:#fff}
+</style>
+<style>
+.rev-sub{font-weight:800;color:#0B5A34;margin:1.1rem 0 .5rem;font-size:.9rem}
+.rev-tbl th.grp{text-align:center;border-bottom:1px solid rgba(255,255,255,.3)}
+.rev-tbl thead tr:nth-child(2) th{text-align:right;white-space:normal}
+.rev-wrap{overflow-x:auto;border:1px solid #D5E9DC;border-radius:12px}
+.rev-tbl{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.rev-tbl th,.rev-tbl td{padding:.6rem .75rem;text-align:right;white-space:nowrap}
+.rev-tbl th:first-child,.rev-tbl td:first-child{text-align:left;font-weight:700}
+.rev-tbl th{background:#0B5A34;color:#fff;display:table-cell;position:static;vertical-align:middle}
+.rev-tbl tbody td{border-bottom:1px solid #E6F0EA}
+.rev-tbl tbody tr:nth-child(even){background:#F6FAF7}
+.rev-tbl tfoot td{background:#E4F2B8;color:#0B5A34;font-weight:800}
+</style>
+<style>
+.rev-tbl{font-size:.78rem}
+.rev-tbl th,.rev-tbl td{padding:.55rem .6rem;text-align:center}
+.rev-tbl thead tr:nth-child(2) th{text-align:center}
+.rev-tbl th.grp,.rev-tbl td.cut{border-left:1px solid #BFDCCB}
+.rev-tbl td:first-child{position:sticky;left:0;background:#fff}
+.rev-tbl tfoot td:first-child{background:#E4F2B8}
 </style>
 </body>
 </html>
