@@ -808,8 +808,8 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
             <div class="chart-box"><canvas id="cInbVol"></canvas></div>
           </div>
           <div class="card">
-            <div class="sec">KPI</div>
-            <div class="chart-box"></div>
+            <div class="sec">KPI<span style="display:inline-flex;flex-wrap:wrap;gap:.9rem;margin-left:1rem;font-size:.74rem;font-weight:600;color:var(--muted)"><span style="display:inline-flex;align-items:center;gap:.3rem"><span class="badge" style="display:inline-flex;width:18px;height:18px;font-size:.7rem">✓</span>Tercapai</span><span style="display:inline-flex;align-items:center;gap:.3rem"><span class="badge bad" style="display:inline-flex;width:18px;height:18px;font-size:.7rem">✕</span>Tidak tercapai</span></span></div>
+            <div class="tw" id="inbKpiTbl"></div>
           </div>
         </div>
       </div>
@@ -1206,7 +1206,7 @@ function inbEndMinutes(v){
    Tiap blok: "Date:" | tanggal, "Split/Skill:" | nama, baris header ("Time", ...),
    baris "Totals", lalu 48 baris slot 30 menit (kolom C = jam akhir slot, mis. 12:30AM). */
 const INB_SHEET_MONTHS = [["JAN",1],["FEB",2],["MAR",3],["APR",4],["MEI",5],["MAY",5],["JUN",6],["JUL",7],
-  ["AGU",8],["AUG",8],["SEP",9],["OKT",10],["OCT",10],["NOV",11],["DES",12],["DEC",12]];
+  ["AGU",8],["AGS",8],["AUG",8],["SEP",9],["OKT",10],["OCT",10],["NOV",11],["DES",12],["DEC",12]];
 let INB_NOTE = "";
 const inbTxt = v => String(v ?? "").trim().toLowerCase();
 const inbIsDateLbl = v => /^date\s*:/.test(inbTxt(v));
@@ -1314,9 +1314,46 @@ function loadInbFlat(wb){
   });
   return out;
 }
+/* ---- Sheet "AHT": kolom bulan + rata-rata waktu penanganan (ditulis m:ss) ---- */
+const INB_TARGET_AHT = 300; // detik (di bawah 5 menit)
+let INB_AHT = {};
+function inbLoadAht(wb){
+  const out = {}, name = wb.SheetNames.find(n => n.trim().toUpperCase() === "AHT");
+  if(!name) return out;
+  XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null, raw:true}).forEach(r => {
+    const m = inbSheetMonth(r[0] ?? ""), v = r[1];
+    let sec = 0;
+    if(typeof v === "number"){
+      // Excel membaca "4:24" sebagai 4 jam 24 menit, padahal maksudnya 4 menit 24 detik
+      sec = Math.round(v*1440);
+      if(sec < 60) sec = Math.round(v*86400); // sel yang sudah benar berformat 0:04:24
+    } else {
+      const t = String(v ?? "").trim().match(/^(\d{1,2}):(\d{2})$/);
+      if(t) sec = +t[1]*60 + +t[2];
+    }
+    if(m && sec > 0) out[m] = sec;
+  });
+  return out;
+}
+/* ---- Sheet "FCR": kolom Month | ACD | Ticket N-Ocr | FCR. FCR = (ACD - Ticket N-Ocr) / ACD ---- */
+const INB_TARGET_FCR = 85; // persen (minimal)
+let INB_FCR = {};
+function inbLoadFcr(wb){
+  const out = {}, name = wb.SheetNames.find(n => n.trim().toUpperCase() === "FCR");
+  if(!name) return out;
+  XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null, raw:true}).forEach(r => {
+    const m = inbSheetMonth(r[0] ?? ""), acd = Number(r[1]), nocr = Number(r[2]);
+    if(!m || !(acd > 0) || !isFinite(nocr)) return;
+    out[m] = {acd, nocr};
+  });
+  return out;
+}
+const inbFDur = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 function loadInbData(buf){
   const wb = XLSX.read(buf, {type:"array"});
   INB_NOTE = "";
+  INB_AHT = inbLoadAht(wb);
+  INB_FCR = inbLoadFcr(wb);
   return loadInbBlocks(wb) || loadInbFlat(wb);
 }
 function inbRates(o){
@@ -1378,7 +1415,6 @@ function renderInbound(){
   $("inbTDaily").textContent = `Daily Performance (${periode})`;
 
   const cnt = (ic, l, v, al) => `<div class="kpi${al?" alert":""}"><div class="ico">${ico(ic, 21)}</div><div class="kb"><div class="kl">${l}</div><div class="kv">${inbInt(v)}</div></div></div>`;
-  const rate = (ic, l, tg, v, ok, fill) => `<div class="kpi"><div class="ico">${ico(ic, 21)}</div><div class="kb"><div class="kl">${l}</div><div class="kt">${tg}</div><div class="kv${ok?"":" bad"}">${inbFPct(v)}</div></div><div class="badge${ok?"":" bad"}">${ico(ok?"check":"x", 15, 3)}</div><div class="bar-prog${ok?"":" bad"}"><i style="width:${Math.min(100,fill)}%"></i></div></div>`;
 
   $("inbKpis").innerHTML = `
     <div class="grp l">
@@ -1386,12 +1422,24 @@ function renderInbound(){
       ${cnt("headphones","Call Answered",tot.answered)}
       ${cnt("x_circle","Abandoned Call",tot.abandoned,true)}
       ${cnt("clock","Call Within 20 Sec",tot.within20)}
-    </div>
-    <div class="grp r">
-      ${rate("bar","% Abandoned Rate","Target < "+INB_TARGET_ABANDON+"%",tot.abandon,tot.abandon<INB_TARGET_ABANDON,tot.abandon/INB_TARGET_ABANDON*100)}
-      ${rate("users","% Answer Rate","Target ≥ "+INB_TARGET_ANSWER+"%",tot.answer,tot.answer>=INB_TARGET_ANSWER,tot.answer)}
-      ${rate("clock","% SL Within 20 Sec","Target ≥ "+INB_TARGET_SL+"%",tot.sl,tot.sl>=INB_TARGET_SL,tot.sl)}
     </div>`;
+
+  const kpiRows = [
+    ["% Abandoned Rate", "< "+INB_TARGET_ABANDON+"%", tot.abandon, tot.abandon < INB_TARGET_ABANDON],
+    ["% Answer Rate", "≥ "+INB_TARGET_ANSWER+"%", tot.answer, tot.answer >= INB_TARGET_ANSWER],
+    ["% SL Within 20 Sec", "≥ "+INB_TARGET_SL+"%", tot.sl, tot.sl >= INB_TARGET_SL]
+  ];
+  // AHT hanya tersedia per bulan: rata-rata dari bulan yang masuk periode terpilih
+  const ahtVals = [...new Set(daily.map(r => inbParseISO(r.d).m))].map(m => INB_AHT[m]).filter(Boolean);
+  const aht = ahtVals.length ? Math.round(ahtVals.reduce((a,v) => a+v, 0) / ahtVals.length) : null;
+  kpiRows.forEach(r => r[2] = inbFPct(r[2]));
+  kpiRows.push(["Average Handling Time (AHT)", "< 5 menit", aht === null ? "–" : inbFDur(aht), aht === null ? null : aht < INB_TARGET_AHT]);
+  // FCR per bulan (sheet FCR): digabung berbobot ACD dari bulan yang masuk periode terpilih
+  const fcrM = [...new Set(daily.map(r => inbParseISO(r.d).m))].map(m => INB_FCR[m]).filter(Boolean);
+  const fcrAcd = fcrM.reduce((a,v) => a + v.acd, 0);
+  const fcr = fcrAcd ? (fcrAcd - fcrM.reduce((a,v) => a + v.nocr, 0)) / fcrAcd * 100 : null;
+  kpiRows.push(["First Contact Resolution (FCR)", "≥ "+INB_TARGET_FCR+"%", fcr === null ? "–" : inbFPct(fcr), fcr === null ? null : fcr >= INB_TARGET_FCR]);
+  $("inbKpiTbl").innerHTML = `<table><thead><tr><th class="l">KPI</th><th>Target</th><th>Pencapaian</th><th>Status</th></tr></thead><tbody>${kpiRows.map(([l,tg,v,ok]) => `<tr><td class="l"><b>${l}</b></td><td>${tg}</td><td class="${ok===null?"":ok?"good":"bad"}"><b>${v}</b></td><td>${ok===null?"–":`<span class="badge${ok?"":" bad"}" style="display:inline-flex" title="${ok?"Tercapai":"Belum tercapai"}">${ico(ok?"check":"x", 15, 3)}</span>`}</td></tr>`).join("")}</tbody></table>`;
 
   const heads = ["Date","Call Offered","Call Answered","Abandoned Call","Call Within 20 Sec","% Abandoned","% Answer","% SL 20s"];
   const cells = (l, r, c) => {
