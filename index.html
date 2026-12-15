@@ -226,6 +226,11 @@ input:disabled,select:disabled{opacity:.55;background:#F5F8F6}
   flex:none;display:flex;align-items:center;justify-content:center;font-size:1.25rem;
 }
 .kpi.alert .ico{background:var(--red)}
+.kpi.c-off .ico{background:#7199F2;color:#0F2A66}
+.kpi.c-ans .ico{background:#A0DED6;color:#0B4A42}
+.kpi.c-sl .ico{background:#86D9A0;color:#0B4A22}
+.kpi.c-ab .ico{background:#F28B8B;color:#6B1010}
+.kdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.5rem;vertical-align:baseline}
 .kb{min-width:0;flex:1}
 .kl{font-size:.76rem;color:var(--muted);font-weight:700;line-height:1.25}
 .kv{font-size:1.72rem;font-weight:800;color:var(--dark);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -243,7 +248,7 @@ input:disabled,select:disabled{opacity:.55;background:#F5F8F6}
 /* INBOUND SPECIFIC */
 .kpis-inb{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
 .grp{display:grid;gap:.85rem}
-.grp.l{grid-template-columns:repeat(4,minmax(0,1fr));flex:4 1 560px}
+.grp.l{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));flex:1 1 100%}
 .grp.r{grid-template-columns:repeat(3,minmax(0,1fr));flex:3 1 460px;padding-left:1rem;border-left:2px solid var(--line)}
 .cols-2{display:grid;grid-template-columns:1.08fr 1fr;gap:1.1rem;align-items:start}
 .chart-box{position:relative;height:265px}
@@ -256,6 +261,11 @@ th{
   position:sticky;top:0;z-index:2;background:var(--dark);color:#fff;
   font-weight:700;font-size:.73rem;padding:.68rem .65rem;text-align:center;white-space:nowrap;
 }
+th.h-off{background:#7199F2;color:#0F2A66}
+th.h-cans{background:#A0DED6;color:#0B4A42}
+th.h-sl{background:#86D9A0;color:#0B4A22}
+th.h-ans{background:#8FD3F7;color:#08283B}
+th.h-ab{background:#F28B8B;color:#6B1010}
 td{padding:.52rem .65rem;border-bottom:1px solid #E6EFE9;text-align:center;white-space:nowrap}
 td.l,th.l{text-align:left}
 td.r,th.r{text-align:right}
@@ -760,13 +770,12 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       </div>
     </div>
 
+    <div id="inbBar">
     <div class="subtabs noprint" id="inbSubs">
       <button class="subtab on" data-k="dash" onclick="inbSub('dash')">📊 Dashboard Ringkasan</button>
       <button class="subtab" data-k="top" onclick="inbSub('top')">🏆 Top 10 Pengaduan</button>
     </div>
-
-    <div id="inbMain">
-    <div class="card">
+    <div class="card vf" id="inbFilterCard">
       <div class="sec"><span id="icInbUp"></span>Upload Data Call Tracking</div>
       <div class="up-grid">
         <label class="drop" id="inbDrop">
@@ -790,7 +799,27 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
         </div>
       </div>
     </div>
+    <div class="card" id="topUpCard" hidden>
+      <div class="sec"><span id="icTopUp"></span>Upload Data Top 10 Pengaduan</div>
+      <div class="up-grid">
+        <label class="drop" id="topDrop">
+          <input type="file" id="topFile" accept=".xlsx,.xlsm,.xls">
+          <span class="ic" id="icTopUp2"></span>
+          <span><b id="topFname">Pilih file Data Report Inbound (.xlsx)</b><span>Sheet &ldquo;Data 10 Top Informasi&rdquo; dibaca otomatis &middot; klik atau seret file</span></span>
+        </label>
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <div class="field"><label for="topSheet">Sheet Data</label><select id="topSheet" disabled><option>-</option></select></div>
+            <div class="field"><label for="topFrom">Dari bulan</label><select id="topFrom" disabled><option>-</option></select></div>
+            <div class="field"><label for="topTo">Sampai bulan</label><select id="topTo" disabled><option>-</option></select></div>
+            <div class="field" style="flex:2;min-width:240px"><label for="bdSel">Kategori Breakdown</label><select id="bdSel" disabled><option>-</option></select></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
 
+    <div id="inbMain">
     <div id="inbMsg"></div>
     <div class="welcome" id="inbWelcome"><b>Belum ada file Data Call Tracking.</b>Unggah file Excel di atas untuk menampilkan KPI dan grafik performa Inbound Voice.</div>
 
@@ -821,24 +850,6 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
     </div>
     </div><!-- /inbMain -->
 
-    <div class="card" id="topUpCard" hidden>
-      <div class="sec"><span id="icTopUp"></span>Upload Data Top 10 Pengaduan</div>
-      <div class="up-grid">
-        <label class="drop" id="topDrop">
-          <input type="file" id="topFile" accept=".xlsx,.xlsm,.xls">
-          <span class="ic" id="icTopUp2"></span>
-          <span><b id="topFname">Pilih file Data Report Inbound (.xlsx)</b><span>Sheet &ldquo;Data 10 Top Informasi&rdquo; dibaca otomatis &middot; klik atau seret file</span></span>
-        </label>
-        <div class="ctrl-box">
-          <div class="ctrl-row">
-            <div class="field"><label for="topSheet">Sheet Data</label><select id="topSheet" disabled><option>-</option></select></div>
-            <div class="field"><label for="topFrom">Dari bulan</label><select id="topFrom" disabled><option>-</option></select></div>
-            <div class="field"><label for="topTo">Sampai bulan</label><select id="topTo" disabled><option>-</option></select></div>
-            <div class="field" style="flex:2;min-width:240px"><label for="bdSel">Kategori Breakdown</label><select id="bdSel" disabled><option>-</option></select></div>
-          </div>
-        </div>
-      </div>
-    </div>
     <div id="topContent" hidden></div>
   </section>
 
@@ -855,7 +866,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       </div>
     </div>
 
-    <div class="card">
+    <div class="card vf" id="digFilterCard">
       <div class="sec"><span id="icDigUp"></span>Upload File Rekapan Digital</div>
       <div class="up-grid">
         <label class="drop" id="digRekapDrop">
@@ -909,7 +920,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       <div class="dm-pills" id="outAgPills" style="margin:1rem 0 0"></div>
     </div>
 
-    <div class="card">
+    <div class="card vf" id="outFilterCard">
       <div class="sec"><span id="icOutUp"></span>Upload File Campaign Production Report &amp; Periode</div>
       <div class="up-grid">
         <div style="display:flex;flex-direction:column;gap:1.1rem">
@@ -929,10 +940,11 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
             <div class="field">
               <label for="outMenu">Jenis Report</label>
               <select id="outMenu" style="min-width:min(18rem,100%)">
-                <option value="agent">Agent Production Report</option>
-                <option value="campaign">Campaign Production Report</option>
+                <option value="agent">Agent</option>
+                <option value="campaign">Campaign</option>
               </select>
             </div>
+            <div class="field" id="outAgMonthF" hidden><label for="outAgMonth">Bulan</label><select id="outAgMonth"></select></div>
             <div class="field"><label for="outD1">Tanggal Awal</label><input type="date" id="outD1"></div>
             <div class="field"><label for="outD2">Tanggal Akhir</label><input type="date" id="outD2"></div>
           </div>
@@ -958,7 +970,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="klsFilterCard">
       <div class="sec"><span id="icKlsUp"></span>Upload File Tiket &amp; Filter</div>
       <div class="up-grid">
         <label class="drop" id="klsDrop">
@@ -1030,7 +1042,7 @@ details.pf-how code{background:var(--mint);padding:.1rem .4rem;border-radius:6px
       </div>
     </div>
 
-    <div class="card">
+    <div class="card vf" id="csoFilterCard">
       <div class="sec"><span id="icCsoUp"></span>Upload File CSO</div>
       <div class="up-grid">
         <div style="display:flex;flex-direction:column;gap:1.1rem">
@@ -1128,6 +1140,7 @@ const SVG_ICONS = {
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   check:'<polyline points="20 6 9 17 4 12"/>',
   x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  pct:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
   act:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
   up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'
 };
@@ -1414,14 +1427,16 @@ function renderInbound(){
   $("inbPeriodBox").innerHTML = `${ico("cal", 24)}<div><small>Periode Aktif</small><b>${esc(periode)}</b></div>`;
   $("inbTDaily").textContent = `Daily Performance (${periode})`;
 
-  const cnt = (ic, l, v, al) => `<div class="kpi${al?" alert":""}"><div class="ico">${ico(ic, 21)}</div><div class="kb"><div class="kl">${l}</div><div class="kv">${inbInt(v)}</div></div></div>`;
+  const cnt = (ic, l, v, al, cc) => `<div class="kpi${al?" alert":""}${cc?" "+cc:""}"><div class="ico">${ico(ic, 21)}</div><div class="kb"><div class="kl">${l}</div><div class="kv">${typeof v === "string" ? v : inbInt(v)}</div></div></div>`;
 
   $("inbKpis").innerHTML = `
     <div class="grp l">
-      ${cnt("phone","Call Offered",tot.offered)}
-      ${cnt("headphones","Call Answered",tot.answered)}
-      ${cnt("x_circle","Abandoned Call",tot.abandoned,true)}
-      ${cnt("clock","Call Within 20 Sec",tot.within20)}
+      ${cnt("phone","Call Offered",tot.offered,false,"c-off")}
+      ${cnt("headphones","Call Answered",tot.answered,false,"c-ans")}
+      ${cnt("x_circle","Abandoned Call",tot.abandoned,true,"c-ab")}
+      ${cnt("clock","Call Within 20 Sec",tot.within20,false,"c-sl")}
+      ${cnt("pct","% Abandoned Rate",inbFPct(tot.abandon),true,"c-ab")}
+      ${cnt("pct","SLA",inbFPct(tot.sl),false,"c-sl")}
     </div>`;
 
   const kpiRows = [
@@ -1439,7 +1454,7 @@ function renderInbound(){
   const fcrAcd = fcrM.reduce((a,v) => a + v.acd, 0);
   const fcr = fcrAcd ? (fcrAcd - fcrM.reduce((a,v) => a + v.nocr, 0)) / fcrAcd * 100 : null;
   kpiRows.push(["First Contact Resolution (FCR)", "≥ "+INB_TARGET_FCR+"%", fcr === null ? "–" : inbFPct(fcr), fcr === null ? null : fcr >= INB_TARGET_FCR]);
-  $("inbKpiTbl").innerHTML = `<table><thead><tr><th class="l">KPI</th><th>Target</th><th>Pencapaian</th><th>Status</th></tr></thead><tbody>${kpiRows.map(([l,tg,v,ok]) => `<tr><td class="l"><b>${l}</b></td><td>${tg}</td><td class="${ok===null?"":ok?"good":"bad"}"><b>${v}</b></td><td>${ok===null?"–":`<span class="badge${ok?"":" bad"}" style="display:inline-flex" title="${ok?"Tercapai":"Belum tercapai"}">${ico(ok?"check":"x", 15, 3)}</span>`}</td></tr>`).join("")}</tbody></table>`;
+  $("inbKpiTbl").innerHTML = `<table><thead><tr><th class="l">KPI</th><th>Target</th><th>Pencapaian</th><th>Status</th></tr></thead><tbody>${kpiRows.map(([l,tg,v,ok]) => `<tr><td class="l">${({"% Abandoned Rate":"#F28B8B","% Answer Rate":"#8FD3F7","% SL Within 20 Sec":"#86D9A0"})[l] ? `<span class="kdot" style="background:${({"% Abandoned Rate":"#F28B8B","% Answer Rate":"#8FD3F7","% SL Within 20 Sec":"#86D9A0"})[l]}"></span>` : ""}<b>${l}</b></td><td>${tg}</td><td class="${ok===null?"":ok?"good":"bad"}"><b>${v}</b></td><td>${ok===null?"–":`<span class="badge${ok?"":" bad"}" style="display:inline-flex" title="${ok?"Tercapai":"Belum tercapai"}">${ico(ok?"check":"x", 15, 3)}</span>`}</td></tr>`).join("")}</tbody></table>`;
 
   const heads = ["Date","Call Offered","Call Answered","Abandoned Call","Call Within 20 Sec","% Abandoned","% Answer","% SL 20s"];
   const cells = (l, r, c) => {
@@ -1448,7 +1463,7 @@ function renderInbound(){
     const s = c ? (r.sl < INB_TARGET_SL ? "bad" : "good") : "";
     return `<td class="l"><b>${esc(l)}</b></td><td>${inbInt(r.offered)}</td><td>${inbInt(r.answered)}</td><td>${inbInt(r.abandoned)}</td><td>${inbInt(r.within20)}</td><td class="${a}">${inbFPct(r.abandon)}</td><td class="${b}">${inbFPct(r.answer)}</td><td class="${s}">${inbFPct(r.sl)}</td>`;
   };
-  $("inbTbl").innerHTML = `<table><thead><tr>${heads.map((h,i) => `<th class="${i===0?'l':''}">${h}</th>`).join("")}</tr></thead><tbody>${daily.map(r => `<tr>${cells(r.label,r,true)}</tr>`).join("")}<tr class="total">${cells("Total",tot,false)}</tr></tbody></table>`;
+  $("inbTbl").innerHTML = `<table><thead><tr>${heads.map((h,i) => `<th class="${["l","h-off","h-cans","h-ab","h-sl","h-ab","h-ans","h-sl"][i]}">${h}</th>`).join("")}</tr></thead><tbody>${daily.map(r => `<tr>${cells(r.label,r,true)}</tr>`).join("")}<tr class="total">${cells("Total",tot,false)}</tr></tbody></table>`;
 
   // Semua Bulan -> grafik per bulan; satu bulan -> grafik harian
   const mode = $("inbMonth").value;
@@ -1474,11 +1489,11 @@ function renderInbound(){
   mkInbChart("cInbVol", {
     type:"bar",
     data:{labels, datasets:[
-      bar("Call Offered", "offered", "rgba(49,90,151,.6)"),
+      bar("Call Offered", "offered", "rgba(37,99,235,.65)"),
       bar("Call Answered", "answered", "rgba(45,183,165,.45)"),
-      mkLine("Abandon Rate","abandon","#D14D98"),
-      mkLine("Answer Rate","answer","#17877A"),
-      mkLine("SL Within 20 Sec","sl","#C59658")
+      mkLine("Abandon Rate","abandon","#DC2626"),
+      mkLine("Answer Rate","answer","#38BDF8"),
+      mkLine("SL Within 20 Sec","sl","#16A34A")
     ]},
     options:{
       scales:{
@@ -2052,7 +2067,7 @@ let INB_SUB = "dash";
 const INB_HERO_DEFAULT = $("inbHeroSub").textContent;
 function inbSub(k){
   INB_SUB = k; const t = k === "top";
-  $("inbMain").hidden = t; $("topUpCard").hidden = !t; $("topContent").hidden = !t;
+  $("inbMain").hidden = t; $("inbFilterCard").hidden = t; $("topUpCard").hidden = !t; $("topContent").hidden = !t;
   document.querySelectorAll("#inbSubs .subtab").forEach(b => b.classList.toggle("on", b.dataset.k === k));
   if(t) renderTop10(); else { topKill(); if(INB_DATA) renderInbound(); else { $("inbHeroSub").textContent = INB_HERO_DEFAULT; $("inbPeriodBox").hidden = true; } }
 }
@@ -2686,10 +2701,14 @@ function outPerfPage(subs, p, ex){
   const wv = OUT_S.w;
   return `<div class="card">
       <div class="pf-ctrl">
+        <div class="pf-sel">
         <div class="field"><label for="outPfScope">Cakupan Program</label><select id="outPfScope">${Object.keys(subs).map(k => `<option${k===OUT_S.scope?' selected':''}>${esc(k)}</option>`).join('')}</select></div>
         <div class="field"><label for="outPfPre">Preset Bobot</label><select id="outPfPre">${Object.entries(OUT_PRESETS).map(([k,v]) => `<option value="${v.join(',')}"${v.join()===wv.join()?' selected':''}>${k}</option>`).join('')}</select></div>
+        </div>
+        <div class="pf-act">
         <label style="display:flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer;font-size:.85rem;padding-bottom:.65rem"><input type="checkbox" id="outExP" ${ex?'checked':''} style="width:16px;height:16px;accent-color:var(--dark)"> Terapkan pengecualian agent per program</label>
         <button class="btn" id="outPfDl">⬇️ Download Summary Performance</button>
+        </div>
       </div>
     </div>
     <div id="outPfRes"></div>`;
@@ -2807,8 +2826,8 @@ function outRenderMain(){
 
       const prodHtml = `
         ${unmappedA.length ? `<div class="msg-warn">Campaign belum terpetakan ke program (tidak dihitung): ${esc(unmappedA.join(', '))}</div>` : ''}
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
-          <label style="display:flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer"><input type="checkbox" id="outEx" ${ex?'checked':''} style="width:16px;height:16px;accent-color:var(--dark)"> Terapkan pengecualian agent per program</label>
+        <div class="out-tool">
+          <label class="out-ex"><input type="checkbox" id="outEx" ${ex?'checked':''} style="width:14px;height:14px;accent-color:var(--dark)"> Terapkan pengecualian agent per program</label>
           <button class="btn" id="outDl">⬇️ Download Summary Excel</button>
         </div>
         ${kpiBlock(sm[sm.length-1])}
@@ -2937,8 +2956,13 @@ function outAgentUi(){
       : `<label class="dm" for="outFileAgent${m}"><div class="dm-n">${n}</div><div class="dm-plus">＋</div><div class="dm-f">Unggah dataset</div></label>`;
   }).join('');
   const pill = (v, t) => `<button type="button" class="${OUT_A.view===v?'on':''}" onclick="outAgentView(${v === 'all' ? "'all'" : v})">${t}</button>`;
-  $("outAgPills").innerHTML = ups.length ? `<b style="align-self:center;font-size:.82rem;color:var(--dark)">Filter bulan:</b>` + pill('all','Semua bulan') + ups.map(m => pill(m, MONTHS_ID[m-1])).join('') : '';
+  $("outAgPills").innerHTML = '';
+  const ms = $("outAgMonth");
+  ms.innerHTML = '<option value="all">Semua Bulan</option>' + ups.map(m => `<option value="${m}">${MONTHS_ID[m-1]}</option>`).join('');
+  ms.value = String(OUT_A.view);
+  $("outAgMonthF").hidden = !(ups.length && OUT_S.mode === 'agent');
 }
+$("outAgMonth").onchange = e => outAgentView(e.target.value === 'all' ? 'all' : Number(e.target.value));
 function outAgentShow(v){
   OUT_A.view = v; outAgentDates(); outActivate(); outSyncUi();
 }
@@ -4206,7 +4230,7 @@ document.addEventListener("change",e=>{const i=e.target;if(i.id==="digRekap"&&i.
 /* ---- layar pilih Admin / Pelihat ---- */
 $("gLogo").innerHTML=$("logoIcon").innerHTML;
 function setMode(m){
-  mode=m;$("ccBar").hidden=!m;$("ccBar").classList.toggle("isAdmin",m==="admin");$("ccGate").hidden=!!m;
+  mode=m;document.body.classList.toggle("is-viewer",m==="viewer");$("ccBar").hidden=!m;$("ccBar").classList.toggle("isAdmin",m==="admin");$("ccGate").hidden=!!m;
 }
 const EYE_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function pwShow(v){$("gPw1").type=v?"text":"password";$("gEye").innerHTML=v?EYE_OFF:EYE_ON;$("gEye").setAttribute("aria-label",v?"Sembunyikan password":"Tampilkan password");}
@@ -4486,6 +4510,155 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .inb-cols>.card{display:flex;flex-direction:column}
   #inbTbl{flex:1 1 0;min-height:0;max-height:none}
 }
+
+/* ---- Mode Pelihat: tanpa kotak upload, filter ringkas satu baris ---- */
+body.is-viewer #inbFilterCard{padding:.7rem 1rem;margin-bottom:.9rem}
+body.is-viewer #inbFilterCard>.sec{display:none}
+body.is-viewer #inbFilterCard .up-grid{display:block}
+body.is-viewer #inbDrop,body.is-viewer #inbHint{display:none}
+body.is-viewer #inbFilterCard .ctrl-box{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.6rem 1.2rem}
+body.is-viewer #inbFilterCard .ctrl-row{gap:.6rem;flex-wrap:wrap}
+body.is-viewer #inbFilterCard .field label{font-size:.7rem}
+body.is-viewer #inbFilterCard .field select,body.is-viewer #inbFilterCard .field input{padding:.4rem .6rem;font-size:.82rem;border-radius:9px}
+body.is-viewer #inbFilterCard .sem-bar{margin:0;padding:3px;width:auto}
+body.is-viewer #inbFilterCard .sem-bar button{flex:none;padding:.42rem .95rem;font-size:.8rem}
+
+/* ---- Mode Pelihat (semua modul): tanpa kotak upload, filter ringkas ---- */
+body.is-viewer .up-grid{display:block}
+body.is-viewer .up-grid .drop,body.is-viewer .up-grid>div[style*="flex-direction:column"]{display:none}
+body.is-viewer .card:has(>.up-grid){padding:.7rem 1rem;margin-bottom:.9rem}
+body.is-viewer .card:has(>.up-grid)>.sec{display:none}
+body.is-viewer .up-grid .ctrl-box{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:.6rem 1.2rem}
+body.is-viewer .up-grid .ctrl-row{gap:.6rem;flex-wrap:wrap;margin-top:0!important}
+body.is-viewer .up-grid .field label,body.is-viewer .up-grid .filter-dropdown>label{font-size:.7rem!important;margin-bottom:.2rem!important}
+body.is-viewer .up-grid .field select,body.is-viewer .up-grid .field input{padding:.4rem .6rem;font-size:.82rem;border-radius:9px}
+body.is-viewer .up-grid .filter-btn{padding:.4rem .7rem;font-size:.82rem}
+body.is-viewer .up-grid .btn{padding:.45rem .9rem;font-size:.82rem}
+
+/* ---- Pelihat: filter Inbound sejajar dengan baris tab, rata kanan ---- */
+body.is-viewer #inbBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;margin-bottom:.9rem}
+body.is-viewer #inbBar .subtabs{margin:0;flex:none}
+body.is-viewer #inbBar>.card{background:none;border:0;box-shadow:none;padding:0;margin:0;flex:1 1 auto;min-width:0}
+body.is-viewer #inbBar>.card[hidden]{display:none}
+body.is-viewer #inbBar .ctrl-box{justify-content:flex-end;align-items:flex-end}
+@media (max-width:900px){body.is-viewer #inbBar .ctrl-box{justify-content:flex-start}}
+
+/* ---- Pelihat: label sejajar di kiri kontrol, satu garis tinggi (semua modul) ---- */
+body.is-viewer .up-grid .ctrl-box,body.is-viewer .up-grid .ctrl-row,body.is-viewer #inbBar .ctrl-box{align-items:center!important}
+body.is-viewer .up-grid .ctrl-row>div[style*="align-items:flex-end"]{align-items:center!important}
+body.is-viewer .up-grid .field{display:flex!important;flex-direction:row;align-items:center;gap:.45rem;flex:0 0 auto!important;min-width:0!important}
+body.is-viewer .up-grid .field label,body.is-viewer .up-grid .filter-dropdown>label{margin:0!important;white-space:nowrap;font-size:.74rem!important;display:inline-block!important}
+body.is-viewer .up-grid .filter-dropdown{display:flex;flex-direction:row;align-items:center;gap:.45rem}
+body.is-viewer .up-grid .field select,body.is-viewer .up-grid .field input{width:auto;height:36px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+body.is-viewer .up-grid .filter-btn,body.is-viewer .up-grid .btn{height:36px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+body.is-viewer .up-grid .sem-bar{align-self:center}
+
+/* ---- Pelihat: kotak "Upload Dataset per Bulan" (Outbound) disembunyikan ---- */
+body.is-viewer .dm-grid,body.is-viewer .card:has(>.dm-grid)>.sec{display:none}
+body.is-viewer .card:has(>.dm-grid):not(#outAgentCard){display:none}
+body.is-viewer #outAgentCard{padding:.7rem 1rem;margin-bottom:.9rem}
+body.is-viewer #outAgentCard .dm-pills{margin:0!important}
+body.is-viewer #outAgentCard:not(:has(.dm-pills button)){display:none}
+
+/* ---- Pelihat: Outbound, tab di kiri & filter di kanan satu baris ---- */
+body.is-viewer #view-outbound.active{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+body.is-viewer #view-outbound.active>*,body.is-viewer #outBody>*{flex:0 0 100%;order:5;min-width:0;box-sizing:border-box}
+body.is-viewer #view-outbound.active>.hero{order:0}
+body.is-viewer #outBody{display:contents}
+body.is-viewer #view-outbound.active #outBody>.subtabs{order:1;flex:0 0 auto;margin:0}
+body.is-viewer #view-outbound.active>#outFilterCard{order:2;flex:1 1 0;background:none;border:0;box-shadow:none;padding:0;margin:0}
+body.is-viewer #outFilterCard .ctrl-box{justify-content:flex-end}
+body.is-viewer #view-outbound.active>#outAgentCard{order:3}
+body.is-viewer #outMenu{min-width:13rem!important;width:13rem!important}
+@media (max-width:900px){body.is-viewer #view-outbound.active>#outFilterCard{flex:0 0 100%}body.is-viewer #outFilterCard .ctrl-box{justify-content:flex-start}}
+
+/* ---- Pelihat: Digital & Klasifikasi, tab di kiri & filter di kanan satu baris ---- */
+body.is-viewer #view-digital.active,body.is-viewer #view-klasifikasi.active{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+body.is-viewer #view-digital.active>*,body.is-viewer #digContent>*,body.is-viewer #view-klasifikasi.active>*,body.is-viewer #klsHasil>*{flex:0 0 100%;order:5;min-width:0;box-sizing:border-box}
+body.is-viewer #view-digital.active>.hero,body.is-viewer #view-klasifikasi.active>.hero{order:0}
+body.is-viewer #digContent,body.is-viewer #klsHasil:not([hidden]){display:contents}
+body.is-viewer #view-digital.active #digContent>.subtabs,body.is-viewer #view-klasifikasi.active #klsHasil>.subtabs{order:1;flex:0 0 auto;margin:0}
+body.is-viewer #view-digital.active>#digFilterCard,body.is-viewer #view-klasifikasi.active>#klsFilterCard{order:2;flex:1 1 0;background:none;border:0;box-shadow:none;padding:0;margin:0}
+body.is-viewer #digFilterCard .ctrl-box,body.is-viewer #klsFilterCard .ctrl-box{justify-content:flex-end}
+body.is-viewer #view-klasifikasi.active #klsHasil>.kpis-auto{order:3}
+@media (max-width:900px){body.is-viewer #view-digital.active>#digFilterCard,body.is-viewer #view-klasifikasi.active>#klsFilterCard{flex:0 0 100%}body.is-viewer #digFilterCard .ctrl-box,body.is-viewer #klsFilterCard .ctrl-box{justify-content:flex-start}}
+
+/* ---- Pelihat: filter tidak boleh patah baris; kalau tidak muat, pindah utuh ke bawah tab ---- */
+body.is-viewer #outFilterCard .ctrl-box,body.is-viewer #digFilterCard .ctrl-box,
+body.is-viewer #outFilterCard .ctrl-row,body.is-viewer #digFilterCard .ctrl-row{flex-wrap:nowrap}
+body.is-viewer #view-outbound.active>#outFilterCard,body.is-viewer #view-digital.active>#digFilterCard{flex:0 1 auto;margin-left:auto}
+body.is-viewer #outFilterCard input[type=date]{width:10.5rem}
+body.is-viewer #outMenu{min-width:11rem!important;width:11rem!important}
+
+/* ---- Pelihat: rapatkan jarak header ke baris tab/filter (semua modul) ---- */
+body.is-viewer .view-section>.hero{margin-bottom:.55rem!important}
+body.is-viewer #view-inbound>.subtabs,body.is-viewer #inbBar{margin-top:0}
+body.is-viewer #view-digital.active,body.is-viewer #view-outbound.active,body.is-viewer #view-klasifikasi.active{row-gap:.5rem}
+
+/* ---- Pelihat: satu gaya filter untuk semua modul (seperti Inbound) ---- */
+body.is-viewer .up-grid .field label,body.is-viewer .up-grid .filter-dropdown>label{font-size:.85rem!important;font-weight:600!important;color:var(--muted)!important;margin:0!important;white-space:nowrap}
+body.is-viewer .up-grid .field select,body.is-viewer .up-grid .field input,body.is-viewer .up-grid .filter-btn{height:44px;box-sizing:border-box;padding:0 .95rem;font-size:.95rem;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px}
+body.is-viewer .up-grid .field select{padding-right:.5rem}
+body.is-viewer .up-grid .btn{height:44px;box-sizing:border-box;padding:0 1.1rem;font-size:.9rem;border-radius:12px}
+body.is-viewer .up-grid .sem-bar{padding:4px;border-radius:14px}
+body.is-viewer .up-grid .sem-bar button{height:36px;padding:0 1.15rem;font-size:.92rem;border-radius:10px}
+body.is-viewer .up-grid .ctrl-box,body.is-viewer .up-grid .ctrl-row{gap:.65rem 1rem}
+
+/* ---- Pelihat: revisi ukuran, tanpa latar putih, sejajar / pindah utuh ke bawah ---- */
+body.is-viewer #view-inbound,body.is-viewer #view-digital,body.is-viewer #view-outbound,body.is-viewer #view-klasifikasi{container-type:inline-size}
+body.is-viewer #digFilterCard .field select,body.is-viewer #digFilterCard .filter-btn,
+body.is-viewer #outFilterCard .field select,body.is-viewer #outFilterCard .field input,
+body.is-viewer #klsFilterCard .field select,body.is-viewer #klsFilterCard .field input,body.is-viewer #klsFilterCard .filter-btn,
+body.is-viewer #topUpCard .field select{background:transparent;border-color:#BFD6C8}
+body.is-viewer .up-grid .field select{min-width:8.5rem}
+body.is-viewer #digDFrom,body.is-viewer #digDTo{min-width:5rem}
+body.is-viewer .up-grid .field input[type=date]{width:10.5rem}
+body.is-viewer #klsBulan{width:11rem}
+body.is-viewer #csoYear{width:7rem}
+body.is-viewer #outMenu{min-width:8.5rem!important;width:9rem!important}
+body.is-viewer .up-grid select:disabled{opacity:.85}
+body.is-viewer #view-klasifikasi.active>#klsFilterCard{flex:0 0 100%;margin-left:0}
+body.is-viewer #klsFilterCard .ctrl-box,body.is-viewer #klsFilterCard .ctrl-row{justify-content:flex-start;flex-wrap:wrap}
+@container (max-width:1180px){
+  body.is-viewer #view-outbound.active>#outFilterCard,body.is-viewer #view-digital.active>#digFilterCard{flex:0 0 100%;margin-left:0}
+  body.is-viewer #outFilterCard .ctrl-box,body.is-viewer #digFilterCard .ctrl-box,
+  body.is-viewer #outFilterCard .ctrl-row,body.is-viewer #digFilterCard .ctrl-row{flex-wrap:wrap;justify-content:flex-start}
+}
+
+/* ---- Pelihat: revisi lanjutan (Inbound tetap sejajar, CSO tanpa latar putih, Klasifikasi lebih kecil) ---- */
+body.is-viewer #inbBar>#inbFilterCard{flex:1 1 auto;margin-left:0}
+body.is-viewer #inbFilterCard .ctrl-box{justify-content:flex-end}
+body.is-viewer #view-cso .card:has(>.up-grid){background:none;border:0;box-shadow:none;padding:0}
+body.is-viewer #view-cso .up-grid .field select,body.is-viewer #view-cso .up-grid .field input{background:transparent;border-color:#BFD6C8}
+body.is-viewer #klsFilterCard .field select,body.is-viewer #klsFilterCard .field input,body.is-viewer #klsFilterCard .filter-btn{height:38px;font-size:.85rem;padding:0 .8rem}
+body.is-viewer #klsFilterCard .field label,body.is-viewer #klsFilterCard .filter-dropdown>label{font-size:.78rem!important}
+body.is-viewer #klsFilterCard .btn{height:38px;font-size:.85rem;padding:0 1rem}
+body.is-viewer #klsFilterCard .ctrl-box{width:100%}
+body.is-viewer #klsFilterCard .ctrl-row{display:contents}
+body.is-viewer #klsFilterCard .ctrl-row>div[style*="align-items:flex-end"]{margin-left:auto}
+
+/* ---- Pelihat: padatkan tab & kontrol Digital/Outbound supaya muat sejajar di layar ~1440px ---- */
+body.is-viewer #view-outbound.active #outBody>.subtabs .subtab,body.is-viewer #view-digital.active #digContent>.subtabs .subtab{font-size:.8rem;padding:.45rem .8rem}
+body.is-viewer #outFilterCard .field label,body.is-viewer #digFilterCard .field label,body.is-viewer #digFilterCard .filter-dropdown>label{font-size:.8rem!important}
+body.is-viewer #outFilterCard input[type=date]{width:9.5rem}
+body.is-viewer #outFilterCard .ctrl-box,body.is-viewer #digFilterCard .ctrl-box,body.is-viewer #outFilterCard .ctrl-row,body.is-viewer #digFilterCard .ctrl-row{gap:.5rem .7rem}
+
+/* ---- Pelihat: kolom filter dikecilkan (Digital, Outbound, Klasifikasi, CSO) ---- */
+body.is-viewer #digFilterCard .field select,body.is-viewer #outFilterCard .field select,body.is-viewer #klsFilterCard .field select,body.is-viewer #view-cso .up-grid .field select,body.is-viewer #digFilterCard .field input,body.is-viewer #outFilterCard .field input,body.is-viewer #klsFilterCard .field input,body.is-viewer #view-cso .up-grid .field input,body.is-viewer #digFilterCard .filter-btn,body.is-viewer #outFilterCard .filter-btn,body.is-viewer #klsFilterCard .filter-btn,body.is-viewer #view-cso .up-grid .filter-btn{height:34px!important;font-size:.8rem!important;padding:0 .65rem!important;border-radius:10px!important}
+body.is-viewer #digFilterCard .btn,body.is-viewer #outFilterCard .btn,body.is-viewer #klsFilterCard .btn,body.is-viewer #view-cso .up-grid .btn{height:34px!important;font-size:.8rem!important;padding:0 .85rem!important;border-radius:10px!important}
+body.is-viewer #digFilterCard .field label,body.is-viewer #outFilterCard .field label,body.is-viewer #klsFilterCard .field label,body.is-viewer #view-cso .up-grid .field label,body.is-viewer #digFilterCard .filter-dropdown>label,body.is-viewer #outFilterCard .filter-dropdown>label,body.is-viewer #klsFilterCard .filter-dropdown>label,body.is-viewer #view-cso .up-grid .filter-dropdown>label{font-size:.74rem!important}
+body.is-viewer #digFilterCard .field select,body.is-viewer #outFilterCard .field select,body.is-viewer #klsFilterCard .field select,body.is-viewer #view-cso .up-grid .field select{min-width:6.5rem!important;padding-right:.3rem!important}
+body.is-viewer #digDFrom,body.is-viewer #digDTo{min-width:3.8rem!important}
+body.is-viewer #digFilterCard .field input[type=date],body.is-viewer #outFilterCard .field input[type=date],body.is-viewer #klsFilterCard .field input[type=date],body.is-viewer #view-cso .up-grid .field input[type=date]{width:8.6rem!important}
+body.is-viewer #outMenu{min-width:7rem!important;width:7.5rem!important}
+body.is-viewer #klsBulan{width:8.5rem!important}
+body.is-viewer #csoYear{width:5rem!important}
+body.is-viewer #digFilterCard .ctrl-box,body.is-viewer #outFilterCard .ctrl-box,body.is-viewer #klsFilterCard .ctrl-box,body.is-viewer #view-cso .up-grid .ctrl-box,body.is-viewer #digFilterCard .ctrl-row,body.is-viewer #outFilterCard .ctrl-row,body.is-viewer #klsFilterCard .ctrl-row,body.is-viewer #view-cso .up-grid .ctrl-row{gap:.45rem .6rem!important}
+body.is-viewer #view-cso .card:has(>.up-grid){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+body.is-viewer #klsFilterCard .ctrl-row>div[style*="align-items:flex-end"]{margin-left:auto!important}
+@container (max-width:1180px){
+  body.is-viewer #view-outbound.active>#outFilterCard,body.is-viewer #view-digital.active>#digFilterCard{flex:0 0 100%!important;margin-left:0!important}
+}
 </style>
 <script>
 /* Baris tabel dibagi pas supaya tidak ada baris terpotong di atas Total. */
@@ -4500,6 +4673,111 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   }
   new ResizeObserver(fit).observe(box);
   new MutationObserver(fit).observe(box,{childList:true});
+})();
+</script>
+
+<style>
+/* ==== Pelihat: filter SERAGAM (Inbound, Digital, Outbound, CSO; Klasifikasi tidak diubah) ====
+   Satu ukuran: tinggi 34px, huruf .8rem, label .8rem. Sejajar dengan baris tab, rata kanan. */
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box :is(select,input[type=date],input[type=text],.filter-btn){
+  height:34px!important;box-sizing:border-box!important;font-size:.8rem!important;font-weight:600!important;
+  padding:0 .85rem!important;border-radius:10px!important;line-height:normal!important;color:var(--ink)!important;
+  background:transparent!important;border:1.5px solid #BFD6C8!important}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box .btn{height:34px!important;box-sizing:border-box!important;font-size:.8rem!important;padding:0 .85rem!important;border-radius:10px!important;white-space:nowrap}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box :is(.field label,.filter-dropdown>label){
+  font-size:.8rem!important;font-weight:600!important;color:var(--muted)!important;margin:0!important;white-space:nowrap!important;display:inline-block!important}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box .field{display:flex!important;flex-direction:row!important;align-items:center!important;gap:.45rem!important;flex:0 0 auto!important;min-width:0!important}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box .filter-dropdown{display:flex;flex-direction:row;align-items:center;gap:.45rem;flex:0 0 auto;min-width:0}
+body.is-viewer #inbFilterCard .ctrl-box .field select{min-width:6.5rem!important;padding-right:.3rem!important}
+body.is-viewer #inbFilterCard .ctrl-box .field input[type=date]{width:8.6rem!important}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box .sem-bar{height:34px;box-sizing:border-box;padding:3px;margin:0;gap:3px;border-radius:11px;align-self:center}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box .sem-bar button{height:28px;padding:0 .85rem;font-size:.8rem;border-radius:8px;white-space:nowrap}
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box,body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box .ctrl-row{gap:.45rem .6rem!important;align-items:center!important}
+
+/* Inbound: filter satu baris, di kanan baris tab */
+body.is-viewer #inbBar{align-items:center}
+body.is-viewer #inbFilterCard .ctrl-box{justify-content:flex-end}
+@media(min-width:1024px){
+  body.is-viewer #inbFilterCard .ctrl-box,body.is-viewer #inbFilterCard .ctrl-row{flex-wrap:nowrap}
+}
+
+/* CSO: tidak ada tab, jadi filter satu baris rata kanan (posisi sama dengan modul lain) */
+body.is-viewer #csoFilterCard .up-grid .ctrl-box{justify-content:center}
+body.is-viewer #csoFilterCard .ctrl-row,body.is-viewer #csoFilterCard .ctrl-row.cso-vr{display:flex!important;flex-wrap:nowrap;grid-template-columns:none}
+@media(min-width:1024px){
+  body.is-viewer #csoFilterCard .up-grid .ctrl-box{flex-wrap:nowrap}
+}
+@media(max-width:1023px){
+  body.is-viewer #csoFilterCard .up-grid .ctrl-box,body.is-viewer #csoFilterCard .ctrl-row{flex-wrap:wrap}
+  body.is-viewer #csoFilterCard .up-grid .ctrl-box{justify-content:flex-start}
+}
+</style>
+
+<style>
+/* Pelihat: naikkan filter sedikit supaya pas di tengah baris tab */
+body.is-viewer :is(#inbFilterCard,#digFilterCard,#outFilterCard) .ctrl-box{transform:translateY(-3px)}
+</style>
+
+<style>
+.field[hidden]{display:none!important}
+body.is-viewer :is(#view-outbound) .vf .ctrl-box .field[hidden]{display:none!important}
+/* Production Report (Agent): pengecualian + download kecil, rata kanan */
+.out-tool{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin:0 0 .9rem}
+.out-ex{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:600;color:var(--ink);cursor:pointer}
+.out-tool .btn{height:34px;box-sizing:border-box;padding:0 .85rem;font-size:.8rem;border-radius:10px;white-space:nowrap}
+</style>
+
+<style>
+/* Outbound (Pelihat): rapatkan lebar supaya Jenis Report + Bulan + tanggal tetap satu baris dengan 3 tab */
+body.is-viewer #outFilterCard #outMenu{min-width:6rem!important;width:6rem!important}
+body.is-viewer #outFilterCard #outAgMonth{min-width:8.2rem!important;width:8.2rem!important}
+body.is-viewer #outFilterCard .field input[type=date]{width:7.6rem!important;padding:0 .45rem!important}
+body.is-viewer #outFilterCard .ctrl-box,body.is-viewer #outFilterCard .ctrl-row{gap:.4rem .5rem!important}
+body.is-viewer #view-outbound.active #outBody>.subtabs{gap:.25rem}
+body.is-viewer #view-outbound.active #outBody>.subtabs .subtab{padding:.45rem .6rem}
+body.is-viewer #view-outbound.active{column-gap:.8rem}
+</style>
+
+<style>
+/* dropdown: ruang teks lebih lega (padding kanan kecil karena sudah ada panah) */
+body.is-viewer :is(#view-inbound,#view-digital,#view-outbound,#view-cso) .vf .ctrl-box select{padding:0 .3rem 0 .6rem!important}
+</style>
+
+<style>
+/* Summary Performance Agent: kontrol kecil, satu baris, rata kanan */
+#outBody .card:has(>.pf-ctrl){background:none;border:0;box-shadow:none;padding:0;margin:0 0 .9rem}
+.pf-ctrl .field{flex-direction:row;align-items:center;gap:.45rem}
+.pf-ctrl .field label{font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;margin:0}
+.pf-ctrl .field select{height:34px;box-sizing:border-box;width:auto;min-width:9rem;font-size:.8rem;font-weight:600;padding:0 .3rem 0 .6rem;border-radius:10px;border:1.5px solid #BFD6C8;background:transparent;color:var(--ink)}
+@media(max-width:900px){.pf-ctrl{grid-template-columns:none}}
+</style>
+
+<style>
+/* Summary Performance: baris dropdown selebar & sejajar kolom filter di atasnya; aksi rata kanan di bawahnya */
+.pf-ctrl{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.5rem 1rem;margin-left:auto;width:auto!important}
+.pf-sel,.pf-act{display:contents}
+.pf-ctrl .field{flex:0 0 auto;min-width:0}
+.pf-ctrl .field select{flex:0 0 auto;width:auto;min-width:9rem}
+.pf-act>label{font-size:.8rem!important;font-weight:600!important;padding-bottom:0!important;gap:.45rem!important}
+.pf-act>label input{width:14px!important;height:14px!important}
+.pf-act .btn{height:34px;box-sizing:border-box;padding:0 .85rem;font-size:.8rem;border-radius:10px;white-space:nowrap}
+@media(max-width:700px){.pf-ctrl{flex-direction:column;align-items:stretch}.pf-ctrl .field{width:100%}.pf-ctrl .field select{flex:1 1 0;width:auto;min-width:0}}
+</style>
+<script>
+/* Pelihat: lebar baris Summary Performance = lebar kelompok filter di atasnya (Jenis Report s/d Tanggal Akhir) */
+(function(){
+  function al(){
+    const e=document.querySelector('#outBody .pf-ctrl'); if(!e) return;
+    const r=document.querySelector('#outFilterCard .ctrl-row');
+    if(!document.body.classList.contains('is-viewer')||!r||!r.offsetWidth||window.innerWidth<1024){e.style.width='';return;}
+    e.style.width=r.offsetWidth+'px';
+  }
+  const row=document.querySelector('#outFilterCard .ctrl-row');
+  if(row&&window.ResizeObserver) new ResizeObserver(al).observe(row);
+  new MutationObserver(al).observe(document.getElementById('outBody'),{childList:true,subtree:true});
+  new MutationObserver(al).observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',al);
+  window.addEventListener('zoomfit',al);
 })();
 </script>
 </body>
